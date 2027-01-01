@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Homework</title>
+  <style>
+    :root {
+      --accent: #7c3aed;
+      --accent-dark: #6d28d9;
+      --bg: #f5f3ff;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: #1f2933;
+      padding: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+      font-size: 17px;
+    }
+    .banner {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .banner h1 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+    .banner p {
+      font-size: 15px;
+    }
+    .notice {
+      background: #fef3c7;
+      border: 3px solid #f59e0b;
+      color: #7c2d12;
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-top: 16px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .message {
+      background: #fee2e2;
+      border: 2px solid #ef4444;
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    main {
+      margin-top: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(31, 41, 51, 0.08);
+      margin-bottom: 16px;
+    }
+    .counter {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--accent-dark);
+      margin-bottom: 12px;
+    }
+    input {
+      width: 100%;
+      font-size: 17px;
+      padding: 14px;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background: #f9fafb;
+      font-family: inherit;
+    }
+    .bigbutton {
+      width: 100%;
+      min-height: 52px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      background: var(--accent);
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .bigbutton:active {
+      background: var(--accent-dark);
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      min-height: 56px;
+      cursor: pointer;
+    }
+    .item.done {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+    .task-text {
+      flex: 1;
+      font-size: 17px;
+      word-break: break-word;
+    }
+    .item.done .task-text {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
+    .delbutton {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 2px solid #ef4444;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 18px;
+      font-weight: bold;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .empty {
+      text-align: center;
+      color: #6b7280;
+      padding: 12px;
+    }
+    footer {
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      margin: 8px 0 20px;
+    }
+    @media (max-width: 400px) {
+      body {
+        padding: 10px;
+      }
+      .banner h1 {
+        font-size: 22px;
+      }
+      .banner p {
+        font-size: 14px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .item {
+        padding: 10px;
+        min-height: 52px;
+      }
+      .task-text {
+        font-size: 16px;
+      }
+      input {
+        font-size: 16px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>My Homework</h1>
+    <p>Tap a task to mark it done. (Task par tap karo.)</p>
+  </div>
+  <div id="notice" class="notice" hidden>
+    Setup needed. Paste your database URL and token at the top of the app.js file.
+  </div>
+  <div id="message" class="message" hidden></div>
+  <main id="main">
+    <div class="card">
+      <input id="taskBox" type="text" placeholder="Write a task here">
+      <button id="addButton" class="bigbutton" type="button">Add</button>
+    </div>
+    <div class="card">
+      <p id="counter" class="counter">Done: 0 of 0</p>
+      <div id="list"></div>
+    </div>
+  </main>
+  <footer>Your tasks are saved in Turso on the internet.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

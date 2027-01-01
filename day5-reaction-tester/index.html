@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Tester</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(180deg, #0f172a, #1e293b);
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 14px 24px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 { font-size: 1.7rem; margin-bottom: 6px; text-align: center; }
+  .hint { color: #94a3b8; font-size: 0.95rem; text-align: center; margin-bottom: 12px; }
+  .steps {
+    background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 14px; font-size: 1rem; line-height: 1.7;
+    max-width: 420px; width: 100%; color: #e2e8f0;
+  }
+  #pad {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%; max-width: 420px; min-height: 52vh;
+    border: none; border-radius: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 20px;
+    font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.12s ease-out;
+  }
+  #padText { font-size: 1.8rem; font-weight: 800; line-height: 1.4; color: #ffffff; }
+  #pad.idle    { background: #2563eb; }
+  #pad.waiting { background: #dc2626; }
+  #pad.green   { background: #16a34a; }
+  #pad.green #padText { font-size: 2.6rem; }
+  #pad.soon    { background: #ea580c; }
+  .card {
+    background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+    padding: 14px 18px; margin-top: 14px; max-width: 420px; width: 100%;
+    text-align: center; font-size: 1.15rem; line-height: 1.8;
+  }
+  .best { color: #fbbf24; font-weight: 700; }
+  footer { margin-top: 14px; color: #64748b; font-size: 0.85rem; text-align: center; }
+  @media (max-width: 400px) {
+    h1 { font-size: 1.4rem; }
+    #pad { min-height: 46vh; }
+    #padText { font-size: 1.5rem; }
+    #pad.green #padText { font-size: 2.1rem; }
+    .card { font-size: 1.05rem; }
+    .steps { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+  <h1>🚦 Reaction Tester</h1>
+  <p class="hint">How fast are your fingers?</p>
+  <div class="steps">
+    1. Tap the big box.<br>
+    2. Wait for green.<br>
+    3. Tap fast!
+  </div>
+  <button id="pad" type="button">
+    <span id="padText">Tap to start</span>
+  </button>
+  <div class="card">
+    <div id="timeLine">Play one round to see your time.</div>
+    <div id="bestLine" class="best">Best: no score yet</div>
+  </div>
+  <footer>ms means milliseconds. 1000 ms is one second.</footer>
+
+  <script>
+  (function () {
+    var pad = document.getElementById("pad");
+    var padText = document.getElementById("padText");
+    var timeLine = document.getElementById("timeLine");
+    var bestLine = document.getElementById("bestLine");
+
+    var state = "idle";
+    var timer = null;
+    var greenAt = 0;
+    var best = null;
+
+    function loadBest() {
+      try {
+        var v = Number(localStorage.getItem("reactionBest"));
+        return v > 0 ? v : null;
+      } catch (e) { return null; }
+    }
+    function saveBest(v) {
+      try { localStorage.setItem("reactionBest", String(v)); } catch (e) {}
+    }
+    function showBest() {
+      if (best === null) { bestLine.textContent = "Best: no score yet"; }
+      else { bestLine.textContent = "Best: " + best + " ms"; }
+    }
+    function setState(name, text) {
+      state = name;
+      pad.className = name;
+      padText.textContent = text;
+    }
+    function start() {
+      setState("waiting", "Wait for green...");
+      timer = setTimeout(function () {
+        greenAt = performance.now();
+        setState("green", "TAP NOW!");
+      }, 1000 + Math.random() * 2000);
+    }
+
+    best = loadBest();
+    showBest();
+
+    pad.addEventListener("click", function () {
+      if (state === "waiting") {
+        clearTimeout(timer);
+        setState("soon", "Too soon. Tap to try again.");
+        return;
+      }
+      if (state === "green") {
+        var t = Math.round(performance.now() - greenAt);
+        timeLine.textContent = "Your time: " + t + " ms";
+        if (best === null || t < best) { best = t; saveBest(best); }
+        showBest();
+        setState("idle", "Tap to play again");
+        return;
+      }
+      start();
+    });
+
+    pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  })();
+  </script>
+</body>
+</html>

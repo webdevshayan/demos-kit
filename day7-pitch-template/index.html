@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My 60-Second Pitch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #fff7ed;
+    color: #1f2937;
+    line-height: 1.55;
+    padding: 14px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .top {
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .top h1 { font-size: 1.5rem; }
+  .top p { margin-top: 6px; font-size: 0.95rem; color: #ffe4e6; }
+  .hint { color: #fde68a; font-weight: bold; }
+  .lines { list-style: none; margin-bottom: 16px; }
+  .line {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .badge {
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+  }
+  .line p { font-size: 1.05rem; font-weight: 500; padding-top: 3px; }
+  .line:nth-child(1) .badge { background: #f97316; }
+  .line:nth-child(2) .badge { background: #d97706; }
+  .line:nth-child(3) .badge { background: #16a34a; }
+  .line:nth-child(4) .badge { background: #2563eb; }
+  .line:nth-child(5) .badge { background: #7c3aed; }
+  .line:nth-child(6) .badge { background: #db2777; }
+  .line:nth-child(7) .badge { background: #0d9488; }
+  .blank {
+    border: none;
+    border-bottom: 3px dotted #f59e0b;
+    background: #fffbeb;
+    font: inherit;
+    color: #b45309;
+    padding: 2px 8px;
+    min-width: 150px;
+    max-width: 100%;
+    border-radius: 8px 8px 0 0;
+  }
+  .blank:focus { outline: none; background: #fef3c7; }
+  .timer {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .clock {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 10px auto;
+    background: #16a34a;
+    border-radius: 50%;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .count { font-size: 3.2rem; font-weight: bold; line-height: 1; }
+  .unit { font-size: 0.9rem; margin-top: 4px; }
+  .msg {
+    min-height: 1.5em;
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: #db2777;
+    margin-bottom: 10px;
+  }
+  .btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .start {
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 24px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .reset {
+    background: #ffffff;
+    color: #334155;
+    border: 2px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 12px 24px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .tip { font-size: 0.9rem; color: #64748b; }
+  @media (max-width: 400px) {
+    body { padding: 10px; }
+    .top { padding: 14px 10px; }
+    .top h1 { font-size: 1.2rem; }
+    .line { padding: 12px; gap: 8px; }
+    .blank { min-width: 110px; }
+    .clock { width: 120px; height: 120px; }
+    .count { font-size: 2.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>My 60-Second Pitch</h1>
+    <p>A pitch is a short talk about your project.</p>
+    <p>Type your words in the blanks. <span class="hint">(Apni baat likho)</span></p>
+  </header>
+
+  <main>
+
+    <ol class="lines">
+      <li class="line">
+        <span class="badge">1</span>
+        <p>Assalam-o-Alaikum! My name is <input class="blank" type="text" placeholder="your name" aria-label="your name">.</p>
+      </li>
+      <li class="line">
+        <span class="badge">2</span>
+        <p>My project is called <input class="blank" type="text" placeholder="your project name" aria-label="your project name">.</p>
+      </li>
+      <li class="line">
+        <span class="badge">3</span>
+        <p>My project helps <input class="blank" type="text" placeholder="my classmates" aria-label="who your project helps">.</p>
+      </li>
+      <li class="line">
+        <span class="badge">4</span>
+        <p>I built it with an AI agent (a computer helper).</p>
+      </li>
+      <li class="line">
+        <span class="badge">5</span>
+        <p>My favorite part is <input class="blank" type="text" placeholder="the games" aria-label="your favorite part">.</p>
+      </li>
+      <li class="line">
+        <span class="badge">6</span>
+        <p>The hardest part was <input class="blank" type="text" placeholder="the timer" aria-label="the hardest part">.</p>
+      </li>
+      <li class="line">
+        <span class="badge">7</span>
+        <p>Thank you!</p>
+      </li>
+    </ol>
+
+    <section class="timer">
+      <div class="clock">
+        <div class="count" id="count">60</div>
+        <div class="unit">seconds</div>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="btns">
+        <button class="start" id="startBtn" type="button">Start 60 seconds</button>
+        <button class="reset" id="resetBtn" type="button">Reset</button>
+      </div>
+      <p class="tip">Read your pitch out loud. Try to finish before zero.</p>
+    </section>
+
+  </main>
+
+</div>
+<script>
+  (function () {
+    var countEl = document.getElementById('count');
+    var msgEl = document.getElementById('msg');
+    var startBtn = document.getElementById('startBtn');
+    var resetBtn = document.getElementById('resetBtn');
+    var total = 60;
+    var seconds = total;
+    var timerId = null;
+
+    function render() {
+      countEl.textContent = seconds;
+    }
+
+    function stop() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    startBtn.addEventListener('click', function () {
+      if (timerId) { return; }
+      seconds = total;
+      msgEl.textContent = '';
+      render();
+      timerId = setInterval(function () {
+        seconds = seconds - 1;
+        render();
+        if (seconds <= 0) {
+          stop();
+          msgEl.textContent = 'Time is up. Well done!';
+        }
+      }, 1000);
+    });
+
+    resetBtn.addEventListener('click', function () {
+      stop();
+      seconds = total;
+      msgEl.textContent = '';
+      render();
+    });
+
+    render();
+  })();
+</script>
+</body>
+</html>

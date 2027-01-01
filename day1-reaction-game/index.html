@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Speed Game</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden;
+  }
+  #game {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #ffffff;
+    padding: 20px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color 0.15s;
+  }
+  #game.idle    { background: #1e3a8a; }
+  #game.wait    { background: #dc2626; }
+  #game.go      { background: #16a34a; }
+  #game.result  { background: #1e3a8a; }
+  #game.toosoon { background: #ea580c; }
+  .title {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .big { font-size: 34px; font-weight: 800; line-height: 1.2; }
+  .small { font-size: 16px; margin-top: 14px; opacity: 0.95; max-width: 300px; }
+  .hint {
+    font-size: 14px;
+    margin-top: 26px;
+    opacity: 0.8;
+    animation: pulse 1.2s infinite;
+  }
+  .hidden { display: none; }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 0.4; }
+  }
+  @media (max-width: 400px) {
+    .big { font-size: 26px; }
+    .small { font-size: 15px; }
+    .title { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="game" class="idle">
+  <p class="title">Reaction Speed Game</p>
+  <p class="big" id="bigText">Tap to start</p>
+  <p class="small" id="smallText">Tap when the screen turns green.</p>
+  <p class="hint hidden" id="hintText">Tap to try again</p>
+</div>
+
+<script>
+  var game = document.getElementById("game");
+  var bigText = document.getElementById("bigText");
+  var smallText = document.getElementById("smallText");
+  var hintText = document.getElementById("hintText");
+
+  var state = "idle";
+  var goTime = 0;
+  var waitTimer = null;
+
+  function show(big, small, hint) {
+    bigText.textContent = big;
+    smallText.textContent = small;
+    smallText.style.display = small ? "block" : "none";
+    hintText.textContent = hint;
+    hintText.classList.toggle("hidden", !hint);
+  }
+
+  function startRound() {
+    state = "wait";
+    game.className = "wait";
+    show("Wait for green...", "Do not tap yet.", "");
+    var delay = 1000 + Math.floor(Math.random() * 2001); // 1 to 3 seconds
+    waitTimer = setTimeout(function () {
+      state = "go";
+      goTime = Date.now();
+      game.className = "go";
+      show("TAP NOW!", "", "");
+    }, delay);
+  }
+
+  function handleTap() {
+    if (state === "idle") {
+      startRound();
+    } else if (state === "wait") {
+      clearTimeout(waitTimer);
+      state = "toosoon";
+      game.className = "toosoon";
+      show("Too soon.", "", "Tap to try again");
+    } else if (state === "go") {
+      var ms = Date.now() - goTime;
+      state = "result";
+      game.className = "result";
+      show("Your time: " + ms + " ms", "ms means milliseconds. Lower is faster.", "Tap to try again");
+    } else {
+      // state is result or toosoon, so we start a new round
+      startRound();
+    }
+  }
+
+  if (window.PointerEvent) {
+    game.addEventListener("pointerdown", handleTap);
+  } else {
+    game.addEventListener("mousedown", handleTap);
+    game.addEventListener("touchstart", function (e) {
+      e.preventDefault();
+      handleTap();
+    });
+  }
+
+  game.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+  });
+</script>
+</body>
+</html>

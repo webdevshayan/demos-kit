@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Countdown Timer</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 24px;
+    padding: 30px 22px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 26px;
+    color: #1d2b53;
+  }
+
+  .subtitle {
+    color: #7a86ad;
+    font-size: 14px;
+    margin: 6px 0 20px;
+  }
+
+  .time-card {
+    background: linear-gradient(135deg, #1d2b53 0%, #2a3f7d 100%);
+    border-radius: 20px;
+    padding: 26px 18px 22px;
+    margin-bottom: 16px;
+  }
+
+  .time {
+    font-size: 64px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1;
+  }
+
+  .time-label {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-top: 10px;
+  }
+
+  .bar-track {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    height: 10px;
+    margin-top: 18px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    background: linear-gradient(90deg, #38ef7d, #ffb142);
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    transition: width 1s linear;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px 0;
+    cursor: pointer;
+    color: #ffffff;
+    transition: transform 0.1s;
+  }
+
+  .btn:active {
+    transform: scale(0.95);
+  }
+
+  .start {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+  }
+
+  .pause {
+    background: linear-gradient(135deg, #ffb142, #ff9215);
+  }
+
+  .reset {
+    background: linear-gradient(135deg, #ff6b6b, #ee5253);
+  }
+
+  .status {
+    background: #f0f4ff;
+    color: #5a6899;
+    font-size: 14px;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .steps {
+    margin-top: 18px;
+    background: #f0f4ff;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: left;
+  }
+
+  .steps h2 {
+    font-size: 15px;
+    color: #1d2b53;
+    margin-bottom: 8px;
+  }
+
+  .steps ol {
+    padding-left: 20px;
+    color: #5a6899;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .hint {
+    color: #8a95bd;
+  }
+
+  footer {
+    margin-top: 14px;
+    color: #a2add2;
+    font-size: 12px;
+  }
+
+  @media (max-width: 400px) {
+    .card {
+      padding: 24px 14px;
+    }
+    h1 {
+      font-size: 22px;
+    }
+    .time {
+      font-size: 52px;
+    }
+    .time-card {
+      padding: 22px 14px 18px;
+    }
+    .btn {
+      font-size: 14px;
+      padding: 13px 0;
+    }
+    .btn-row {
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>My Countdown Timer</h1>
+    <p class="subtitle">The timer counts down to zero. Use it for focus time.</p>
+
+    <div class="time-card">
+      <div class="time" id="time-display">5:00</div>
+      <div class="time-label">TIME LEFT</div>
+      <div class="bar-track">
+        <div class="bar-fill" id="bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn start" id="start-btn">Start</button>
+      <button class="btn pause" id="pause-btn">Pause</button>
+      <button class="btn reset" id="reset-btn">Reset</button>
+    </div>
+
+    <div class="status" id="status">Tap Start when you are ready.</div>
+
+    <section class="steps">
+      <h2>How to use</h2>
+      <ol>
+        <li>Look at the time on the screen.</li>
+        <li>Tap Start to begin. <span class="hint">(Start dabao.)</span></li>
+        <li>Tap Pause to take a break.</li>
+        <li>Tap Reset to start over.</li>
+      </ol>
+    </section>
+
+    <footer>Made for the coding workshop.</footer>
+  </main>
+
+  <script>
+    const minutes = 999;
+    let remaining = minutes * 60;
+    let timerId = null;
+    let running = false;
+
+    const timeDisplay = document.getElementById("time-display");
+    const barFill = document.getElementById("bar-fill");
+    const statusText = document.getElementById("status");
+
+    function pad(number) {
+      if (number < 10) {
+        return "0" + number;
+      }
+      return "" + number;
+    }
+
+    function updateDisplay() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      timeDisplay.textContent = m + ":" + pad(s);
+      barFill.style.width = (remaining / (minutes * 60)) * 100 + "%";
+    }
+
+    function startTimer() {
+      if (running || remaining === 0) {
+        return;
+      }
+      running = true;
+      statusText.textContent = "The timer is running.";
+      timerId = setInterval(function () {
+        remaining = remaining - 1;
+        updateDisplay();
+        if (remaining === 0) {
+          finishTimer();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (!running) {
+        return;
+      }
+      running = false;
+      clearInterval(timerId);
+      statusText.textContent = "Paused. Tap Start to continue.";
+    }
+
+    function resetTimer() {
+      running = false;
+      clearInterval(timerId);
+      remaining = minutes * 60;
+      updateDisplay();
+      statusText.textContent = "Tap Start when you are ready.";
+    }
+
+    function finishTimer() {
+      running = false;
+      clearInterval(timerId);
+      statusText.textContent = "Time is up! Great job.";
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startTimer);
+    document.getElementById("pause-btn").addEventListener("click", pauseTimer);
+    document.getElementById("reset-btn").addEventListener("click", resetTimer);
+
+    updateDisplay();
+  </script>
+</body>
+</html>

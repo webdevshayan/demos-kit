@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Timetable</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f0fdfa;
+      color: #134e4a;
+      line-height: 1.5;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0d9488, #2dd4bf);
+      color: #ffffff;
+      text-align: center;
+      padding: 28px 16px 32px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; }
+    .hero p { margin: 0; opacity: 0.95; font-size: 16px; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 30px; }
+    label.picker {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #0f766e;
+    }
+    select {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border-radius: 14px;
+      border: 2px solid #14b8a6;
+      background: #ffffff;
+      color: #134e4a;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.12);
+    }
+    h2 { font-size: 20px; margin: 26px 0 12px; color: #0f766e; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
+      font-size: 15px;
+    }
+    th {
+      background: #0d9488;
+      color: #ffffff;
+      padding: 12px 10px;
+      text-align: left;
+    }
+    td { padding: 11px 10px; border-top: 1px solid #ccfbf1; }
+    tbody tr:nth-child(even) td { background: #f0fdfa; }
+    footer { text-align: center; color: #64748b; font-size: 13px; padding: 8px 0 12px; }
+    @media (max-width: 400px) {
+      .hero h1 { font-size: 22px; }
+      .wrap { padding: 14px 12px 24px; }
+      select { font-size: 17px; padding: 13px; }
+      h2 { font-size: 18px; }
+      th, td { padding: 9px 7px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>My Timetable</h1>
+    <p>Pick your class. The table changes for you.</p>
+  </header>
+
+  <main class="wrap">
+    <label class="picker" for="classPick">Pick your class</label>
+    <select id="classPick">
+      <option value="6" selected>Class 6</option>
+      <option value="7">Class 7</option>
+      <option value="8">Class 8</option>
+    </select>
+
+    <h2>Timetable</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Time</th>
+          <th>Subject</th>
+        </tr>
+      </thead>
+      <tbody id="ttBody"></tbody>
+    </table>
+  </main>
+
+  <footer>Made for Class 6, 7 and 8.</footer>
+
+  <script>
+    var TIMES = [
+      "08:00 - 08:40",
+      "08:45 - 09:25",
+      "09:30 - 10:10",
+      "10:15 - 10:55",
+      "11:00 - 11:40",
+      "11:45 - 12:25",
+      "12:30 - 13:10",
+      "13:15 - 13:55"
+    ];
+
+    var SUBJECTS = {
+      "6": ["English", "Mathematics", "Science", "Urdu", "Islamiat", "Art", "Computer Studies", "Physical Education"],
+      "7": ["Mathematics", "English", "Science", "Urdu", "Computer Studies", "Islamiat", "Physical Education", "Art"],
+      "8": ["Science", "Mathematics", "English", "Urdu", "Computer Studies", "Pakistan Studies", "Islamiat", "Physical Education"]
+    };
+
+    function renderTable(classNumber) {
+      var body = document.getElementById('ttBody');
+      var rows = '';
+      for (var i = 0; i < 8; i++) {
+        rows = rows + '<tr><td>' + (i + 1) + '</td><td>' + TIMES[i] + '</td><td>' + SUBJECTS[classNumber][i] + '</td></tr>';
+      }
+      body.innerHTML = rows;
+    }
+
+    document.getElementById('classPick').addEventListener('change', function () {
+      renderTable(this.value);
+    });
+
+    renderTable('6');
+  </script>
+</body>
+</html>

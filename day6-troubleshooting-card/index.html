@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting Card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f8fafc;
+    color: #1f2937;
+    line-height: 1.55;
+    padding: 14px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .top {
+    background: linear-gradient(135deg, #ea580c, #dc2626);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .top h1 { font-size: 1.5rem; }
+  .top p { margin-top: 6px; font-size: 0.95rem; color: #ffe4e6; }
+  .row {
+    display: flex;
+    gap: 12px;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 2px solid;
+  }
+  .num {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+  }
+  .parts {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .label {
+    font-size: 0.72rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+  .text { font-size: 0.95rem; }
+  .icon { font-size: 1.25rem; margin-right: 6px; }
+  .hint { color: #b45309; font-weight: bold; }
+  .r1 { background: #fef2f2; border-color: #fca5a5; }
+  .r1 .num { background: #dc2626; }
+  .r2 { background: #fffbeb; border-color: #fcd34d; }
+  .r2 .num { background: #d97706; }
+  .r3 { background: #f0fdf4; border-color: #86efac; }
+  .r3 .num { background: #16a34a; }
+  .r4 { background: #eff6ff; border-color: #93c5fd; }
+  .r4 .num { background: #2563eb; }
+  .r5 { background: #faf5ff; border-color: #d8b4fe; }
+  .r5 .num { background: #7c3aed; }
+  footer {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #475569;
+    margin-top: 14px;
+  }
+  @media (max-width: 400px) {
+    body { padding: 10px; }
+    .top { padding: 14px 10px; }
+    .top h1 { font-size: 1.2rem; }
+    .parts { grid-template-columns: 1fr; gap: 8px; }
+    .row { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Troubleshooting Card</h1>
+    <p>If this happens, do this.</p>
+    <p>Five common problems. Five easy fixes.</p>
+  </header>
+
+  <main>
+
+    <section class="row r1">
+      <div class="num">1</div>
+      <div class="parts">
+        <div>
+          <p class="label">If this happens</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#9888;&#65039;</span>The page is blank.</p>
+        </div>
+        <div>
+          <p class="label">Do this</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128295;</span>Press F12 to open the console (a window that shows errors). Read the red error. Tell your agent the error. <span class="hint">(Yeh error copy karo)</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row r2">
+      <div class="num">2</div>
+      <div class="parts">
+        <div>
+          <p class="label">If this happens</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128190;</span>Your data does not save.</p>
+        </div>
+        <div>
+          <p class="label">Do this</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128295;</span>Check your database URL and token at the top of the file.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row r3">
+      <div class="num">3</div>
+      <div class="parts">
+        <div>
+          <p class="label">If this happens</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128279;</span>Your link does not open.</p>
+        </div>
+        <div>
+          <p class="label">Do this</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128295;</span>Deploy again. Copy the new link.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row r4">
+      <div class="num">4</div>
+      <div class="parts">
+        <div>
+          <p class="label">If this happens</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#129302;</span>The agent makes a mistake.</p>
+        </div>
+        <div>
+          <p class="label">Do this</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128295;</span>Say "Undo that change. Fix only this part."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row r5">
+      <div class="num">5</div>
+      <div class="parts">
+        <div>
+          <p class="label">If this happens</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128241;</span>It looks bad on a phone.</p>
+        </div>
+        <div>
+          <p class="label">Do this</p>
+          <p class="text"><span class="icon" aria-hidden="true">&#128295;</span>Open your Vercel link on your phone. Tell the agent what is wrong.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>Still stuck? Ask your teacher. Or ask your agent again.</footer>
+
+</div>
+</body>
+</html>

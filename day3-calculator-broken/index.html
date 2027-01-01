@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Calculator</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 24px;
+    padding: 28px 20px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 26px;
+    color: #33334d;
+  }
+
+  .subtitle {
+    color: #8282a0;
+    font-size: 14px;
+    margin: 6px 0 16px;
+  }
+
+  .screen {
+    background: #22223a;
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 18px 16px;
+    font-size: 34px;
+    font-weight: 700;
+    text-align: right;
+    min-height: 70px;
+    word-break: break-all;
+    margin-bottom: 16px;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 16px 0;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .btn:active {
+    transform: scale(0.93);
+  }
+
+  .num {
+    background: #f4f4fb;
+    color: #33334d;
+  }
+
+  .op {
+    background: #8e7bef;
+    color: #ffffff;
+  }
+
+  .clear {
+    background: #ff6b6b;
+    color: #ffffff;
+    font-size: 15px;
+  }
+
+  .equals {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: #ffffff;
+    font-size: 22px;
+  }
+
+  .steps {
+    margin-top: 20px;
+    background: #f7f7fc;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: left;
+  }
+
+  .steps h2 {
+    font-size: 15px;
+    color: #33334d;
+    margin-bottom: 8px;
+  }
+
+  .steps ol {
+    padding-left: 20px;
+    color: #55556d;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .hint {
+    color: #9a9ab0;
+  }
+
+  footer {
+    margin-top: 14px;
+    color: #a2a2bd;
+    font-size: 12px;
+  }
+
+  @media (max-width: 400px) {
+    .card {
+      padding: 22px 14px;
+    }
+    h1 {
+      font-size: 22px;
+    }
+    .screen {
+      font-size: 28px;
+      padding: 14px 12px;
+    }
+    .btn {
+      font-size: 18px;
+      padding: 14px 0;
+    }
+    .buttons {
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>My Calculator</h1>
+    <p class="subtitle">Tap numbers and signs to do math.</p>
+
+    <div class="screen" id="display">0</div>
+
+    <div class="buttons">
+      <button class="btn num" onclick="pressDigit('7')">7</button>
+      <button class="btn num" onclick="pressDigit('8')">8</button>
+      <button class="btn num" onclick="pressDigit('9')">9</button>
+      <button class="btn op" onclick="pressOperator('÷')">÷</button>
+
+      <button class="btn num" onclick="pressDigit('4')">4</button>
+      <button class="btn num" onclick="pressDigit('5')">5</button>
+      <button class="btn num" onclick="pressDigit('6')">6</button>
+      <button class="btn op" onclick="pressOperator('×')">×</button>
+
+      <button class="btn num" onclick="pressDigit('1')">1</button>
+      <button class="btn num" onclick="pressDigit('2')">2</button>
+      <button class="btn num" onclick="pressDigit('3')">3</button>
+      <button class="btn op" onclick="pressOperator('-')">-</button>
+
+      <button class="btn clear" onclick="clearAll()">Clear</button>
+      <button class="btn num" onclick="pressDigit('0')">0</button>
+      <button class="btn equals" onclick="calculate()">=</button>
+      <button class="btn op" onclick="pressOperator('+')">+</button>
+    </div>
+
+    <section class="steps">
+      <h2>How to use</h2>
+      <ol>
+        <li>Tap the first number.</li>
+        <li>Tap plus, minus, times, or divide.</li>
+        <li>Tap the second number.</li>
+        <li>Tap the = button to see the answer. <span class="hint">(= dabao aur jawab dekho.)</span></li>
+      </ol>
+    </section>
+
+    <footer>Made for the coding workshop.</footer>
+  </main>
+
+  <script>
+    let firstNumber = null;
+    let operator = null;
+    let startNewNumber = true;
+
+    const displayBox = document.getElementById("display");
+
+    function pressDigit(digit) {
+      if (startNewNumber) {
+        displayBox.textContent = digit;
+        startNewNumber = false;
+      } else {
+        if (displayBox.textContent === "0") {
+          displayBox.textContent = digit;
+        } else {
+          displayBox.textContent = displayBox.textContent + digit;
+        }
+      }
+    }
+
+    function pressOperator(sign) {
+      if (operator !== null && !startNewNumber) {
+        calculate();
+      }
+      firstNumber = parseFloat(displayBox.textContent);
+      operator = sign;
+      startNewNumber = true;
+    }
+
+    function calculate() {
+      if (operator === null || firstNumber === null) {
+        return;
+      }
+      const secondNumber = parseFloat(displayBox.textContent);
+      let result;
+      if (operator === "+") {
+        result = firstNumber + secondNumber;
+      } else if (operator === "-") {
+        result = firstNumber - secondNumber;
+      } else if (operator === "×") {
+        result = firstNumber + secondNumber;
+      } else if (operator === "÷") {
+        result = firstNumber / secondNumber;
+      }
+      result = Math.round(result * 10000) / 10000;
+      if (operator === "÷" && secondNumber === 0) {
+        displayBox.textContent = "Error";
+      } else {
+        displayBox.textContent = result;
+      }
+      operator = null;
+      firstNumber = null;
+      startNewNumber = true;
+    }
+
+    function clearAll() {
+      displayBox.textContent = "0";
+      firstNumber = null;
+      operator = null;
+      startNewNumber = true;
+    }
+  </script>
+</body>
+</html>

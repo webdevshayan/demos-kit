@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance Checker</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #eef2ff;
+    color: #1e293b;
+    min-height: 100vh;
+  }
+  .page { max-width: 520px; margin: 0 auto; padding: 16px 14px 0; }
+  .hero {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.30);
+  }
+  .hero h1 { font-size: 26px; }
+  .hero .sub { font-size: 14px; margin-top: 6px; opacity: 0.95; }
+  .counter-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #eef2ff;
+    padding: 10px 0;
+    text-align: center;
+  }
+  .counter {
+    display: inline-block;
+    background: #ffffff;
+    border: 2px solid #10b981;
+    color: #065f46;
+    font-size: 18px;
+    font-weight: 800;
+    padding: 10px 20px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(30, 41, 59, 0.08);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 58px;
+    border-radius: 14px;
+    padding: 10px 12px;
+    border: 2px solid #d1d5db;
+    background: #f3f4f6;
+    color: #475569;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.05s;
+  }
+  .card:active { transform: scale(0.98); }
+  .card .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    background: #d1d5db;
+    color: #475569;
+    flex-shrink: 0;
+  }
+  .card .info { display: flex; flex-direction: column; min-width: 0; }
+  .card .name { font-weight: 700; font-size: 14px; line-height: 1.15; }
+  .card .status { font-size: 12px; font-weight: 700; margin-top: 2px; color: #64748b; }
+  .card.present {
+    background: #dcfce7;
+    border-color: #10b981;
+    color: #14532d;
+  }
+  .card.present .avatar { background: #10b981; color: #ffffff; }
+  .card.present .status { color: #047857; }
+  .bottom-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: #eef2ff;
+    border-top: 1px solid #e2e8f0;
+    padding: 10px 0 14px;
+    display: flex;
+    gap: 10px;
+  }
+  .bottom-bar button {
+    flex: 1;
+    min-height: 50px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  #allBtn { background: #10b981; color: #ffffff; }
+  #resetBtn { background: #ffffff; color: #b91c1c; border: 2px solid #fca5a5; }
+  .bottom-bar button:active { transform: scale(0.98); }
+  @media (max-width: 400px) {
+    .page { padding: 10px 10px 0; }
+    .hero { padding: 16px 12px; }
+    .hero h1 { font-size: 22px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+    .card { padding: 8px 10px; min-height: 54px; }
+    .counter { font-size: 16px; padding: 8px 16px; }
+    .bottom-bar button { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <h1>Attendance</h1>
+    <p class="sub">Tap a name. Green means present.</p>
+  </header>
+
+  <div class="counter-bar"><span class="counter" id="counter">Present: 0 of 30</span></div>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="bottom-bar">
+    <button id="allBtn" type="button">Mark all present</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+</div>
+
+<script>
+  var students = [
+    "Ayesha Khan",
+    "Bilal Ahmed",
+    "Fatima Noor",
+    "Hassan Raza",
+    "Zainab Malik",
+    "Ali Hassan",
+    "Sana Iqbal",
+    "Umar Farooq",
+    "Hira Shahid",
+    "Ahmed Ali",
+    "Maryam Tariq",
+    "Usman Ghani",
+    "Areeba Khan",
+    "Hamza Sheikh",
+    "Noor Fatima",
+    "Saad Qureshi",
+    "Iqra Bano",
+    "Talha Nadeem",
+    "Rabia Aslam",
+    "Faisal Mehmood",
+    "Kinza Hayat",
+    "Bilal Hussain",
+    "Saba Naz",
+    "Danish Ali",
+    "Mehak Ijaz",
+    "Rehan Butt",
+    "Amna Riaz",
+    "Kashif Awan",
+    "Laiba Tariq",
+    "Sohail Akhtar"
+  ];
+
+  var present = students.map(function () { return false; });
+
+  var gridEl = document.getElementById("grid");
+  var counterEl = document.getElementById("counter");
+  var cards = [];
+
+  students.forEach(function (name, i) {
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "card";
+
+    var avatar = document.createElement("span");
+    avatar.className = "avatar";
+    avatar.textContent = name.charAt(0);
+
+    var info = document.createElement("span");
+    info.className = "info";
+
+    var nameEl = document.createElement("span");
+    nameEl.className = "name";
+    nameEl.textContent = name;
+
+    var statusEl = document.createElement("span");
+    statusEl.className = "status";
+    statusEl.textContent = "Absent";
+
+    info.appendChild(nameEl);
+    info.appendChild(statusEl);
+    card.appendChild(avatar);
+    card.appendChild(info);
+
+    card.addEventListener("click", function () {
+      present[i] = !present[i];
+      render();
+    });
+
+    gridEl.appendChild(card);
+    cards.push({ card: card, status: statusEl });
+  });
+
+  function render() {
+    var count = 0;
+    cards.forEach(function (item, i) {
+      item.card.classList.toggle("present", present[i]);
+      item.status.textContent = present[i] ? "Present" : "Absent";
+      if (present[i]) count++;
+    });
+    counterEl.textContent = "Present: " + count + " of " + students.length;
+  }
+
+  document.getElementById("allBtn").addEventListener("click", function () {
+    present = students.map(function () { return true; });
+    render();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    present = students.map(function () { return false; });
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

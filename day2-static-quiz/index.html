@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pakistan and Science Quiz</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f5f3ff;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    .hero {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      color: #ffffff;
+      text-align: center;
+      padding: 28px 16px 32px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; }
+    .hero p { margin: 0; opacity: 0.95; font-size: 16px; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 28px; }
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.14);
+      padding: 20px 18px;
+      margin-bottom: 16px;
+    }
+    .how h2 { margin: 0 0 8px; font-size: 17px; color: #6d28d9; }
+    .how ol { margin: 0; padding-left: 22px; }
+    .how li { margin-bottom: 6px; font-size: 15px; }
+    .hint { color: #6d28d9; font-weight: 700; }
+    .q h2 { margin: 0 0 6px; font-size: 17px; color: #4c1d95; }
+    .qnum {
+      display: inline-block;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    label.opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 2px solid #e9d5ff;
+      background: #faf5ff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 10px 0;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    label.opt:active { background: #ede9fe; }
+    input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      flex: none;
+      accent-color: #7c3aed;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.again {
+      background: #ffffff;
+      color: #6d28d9;
+      border: 2px solid #a78bfa;
+      margin-top: 14px;
+    }
+    .result { text-align: center; }
+    .result h2 { margin: 4px 0 10px; color: #4c1d95; font-size: 20px; }
+    .score { font-size: 24px; font-weight: 700; color: #4c1d95; margin: 6px 0; }
+    .msg { font-size: 16px; color: #334155; margin: 8px 0 4px; }
+    footer { text-align: center; color: #64748b; font-size: 13px; padding: 4px 0 12px; }
+    @media (max-width: 400px) {
+      .hero h1 { font-size: 22px; }
+      .wrap { padding: 14px 12px 22px; }
+      .card { padding: 16px 14px; }
+      label.opt { padding: 12px; font-size: 15px; }
+      .score { font-size: 21px; }
+      .btn { font-size: 17px; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>Pakistan and Science Quiz</h1>
+    <p>Three questions for you. Good luck!</p>
+  </header>
+
+  <main class="wrap">
+    <div id="quizPart">
+      <div class="card how">
+        <h2>How to play</h2>
+        <ol>
+          <li>Read each question.</li>
+          <li>Pick one answer for every question. <span class="hint">(Sahi jawab chuno.)</span></li>
+          <li>Press the Submit button.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="q">
+          <span class="qnum">Question 1</span>
+          <h2>What is the capital city of Pakistan?</h2>
+          <label class="opt"><input type="radio" name="q1" value="Karachi"> Karachi</label>
+          <label class="opt"><input type="radio" name="q1" value="Lahore"> Lahore</label>
+          <label class="opt"><input type="radio" name="q1" value="Islamabad" data-correct="yes"> Islamabad</label>
+          <label class="opt"><input type="radio" name="q1" value="Multan"> Multan</label>
+        </div>
+
+        <div class="q">
+          <span class="qnum">Question 2</span>
+          <h2>Which is the biggest planet?</h2>
+          <label class="opt"><input type="radio" name="q2" value="Earth"> Earth</label>
+          <label class="opt"><input type="radio" name="q2" value="Mars"> Mars</label>
+          <label class="opt"><input type="radio" name="q2" value="Jupiter" data-correct="yes"> Jupiter</label>
+          <label class="opt"><input type="radio" name="q2" value="Venus"> Venus</label>
+        </div>
+
+        <div class="q">
+          <span class="qnum">Question 3</span>
+          <h2>How many colors are in a rainbow?</h2>
+          <label class="opt"><input type="radio" name="q3" value="5"> 5</label>
+          <label class="opt"><input type="radio" name="q3" value="6"> 6</label>
+          <label class="opt"><input type="radio" name="q3" value="7" data-correct="yes"> 7</label>
+          <label class="opt"><input type="radio" name="q3" value="9"> 9</label>
+        </div>
+
+        <button class="btn" id="submitBtn" type="button">Submit</button>
+      </div>
+    </div>
+
+    <div class="card result" id="resultPart" hidden>
+      <h2>Your Result</h2>
+      <p class="score" id="scoreLine">Your score: 0 of 3</p>
+      <p class="msg" id="msgLine"></p>
+      <button class="btn again" id="againBtn" type="button">Try again</button>
+    </div>
+  </main>
+
+  <footer>Made by Ahmed Ali, Class 8B.</footer>
+
+  <script>
+    function submitQuiz() {
+      var score = 0;
+      for (var i = 1; i <= 3; i++) {
+        var picked = document.querySelector('input[name="q' + i + '"]:checked');
+        if (picked && picked.getAttribute('data-correct') === 'yes') {
+          score++;
+        }
+      }
+      document.getElementById('scoreLine').textContent = 'Your score: ' + score + ' of 3';
+      var msg = '';
+      if (score === 3) {
+        msg = 'Excellent! You got all three. You are a star!';
+      } else if (score === 2) {
+        msg = 'Well done! Try once more for a perfect score.';
+      } else {
+        msg = 'Good try. Read again and try once more.';
+      }
+      document.getElementById('msgLine').textContent = msg;
+      document.getElementById('quizPart').hidden = true;
+      document.getElementById('resultPart').hidden = false;
+      window.scrollTo(0, 0);
+    }
+
+    function resetQuiz() {
+      var radios = document.querySelectorAll('input[type="radio"]');
+      for (var i = 0; i < radios.length; i++) {
+        radios[i].checked = false;
+      }
+      document.getElementById('resultPart').hidden = true;
+      document.getElementById('quizPart').hidden = false;
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', submitQuiz);
+    document.getElementById('againBtn').addEventListener('click', resetQuiz);
+  </script>
+</body>
+</html>

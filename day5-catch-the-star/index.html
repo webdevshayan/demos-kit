@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch the Star</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: #0b1220;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 12px 18px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 { font-size: 1.5rem; margin: 4px 0 8px; text-align: center; }
+  .bar {
+    width: 100%; max-width: 420px;
+    display: flex; justify-content: space-between;
+    background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+    padding: 8px 14px; font-size: 1.05rem; font-weight: 700; margin-bottom: 10px;
+  }
+  #lives { color: #f87171; }
+  #game {
+    position: relative;
+    width: 100%; max-width: 420px;
+    height: 56vh; min-height: 320px;
+    background: linear-gradient(180deg, #1e3a8a, #0f2747);
+    border-radius: 16px;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #star { position: absolute; top: 0; left: 0; font-size: 38px; line-height: 1; will-change: transform; }
+  #basket { position: absolute; bottom: 8px; left: 0; font-size: 56px; line-height: 1; will-change: transform; }
+  #flash {
+    position: absolute; top: 40%; width: 100%;
+    text-align: center; font-size: 1.4rem; font-weight: 800; color: #fde047;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .overlay {
+    position: absolute; inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .hidden { display: none; }
+  .panel {
+    background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+    padding: 20px 18px; text-align: center; max-width: 300px; width: 100%;
+  }
+  .panel h2 { font-size: 1.5rem; margin-bottom: 8px; }
+  .panel p { color: #cbd5e1; margin-bottom: 14px; line-height: 1.6; }
+  .btn {
+    background: #22c55e; color: #052e16; border: none; border-radius: 14px;
+    padding: 14px 26px; font-size: 1.2rem; font-weight: 800; cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  .steps {
+    width: 100%; max-width: 420px; color: #94a3b8;
+    font-size: 0.95rem; line-height: 1.7; margin-top: 10px; text-align: center;
+  }
+  @media (max-width: 400px) {
+    h1 { font-size: 1.25rem; }
+    #game { height: 52vh; min-height: 280px; }
+    #star { font-size: 32px; }
+    #basket { font-size: 48px; }
+    .bar { font-size: 0.95rem; }
+    .steps { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+  <h1>⭐ Catch the Star</h1>
+  <div class="bar"><span id="score">Score: 0</span><span id="lives">Lives: 3</span></div>
+  <div id="game">
+    <div id="star">🌟</div>
+    <div id="basket">🧺</div>
+    <div id="flash">Faster!</div>
+    <div id="overlay" class="overlay">
+      <div class="panel">
+        <h2 id="overTitle">Ready?</h2>
+        <p id="overText">Catch the stars. Do not miss 3.</p>
+        <button id="againBtn" class="btn" type="button">Start game</button>
+      </div>
+    </div>
+  </div>
+  <div class="steps">
+    1. Tap start.<br>
+    2. Drag your finger to move the basket.<br>
+    3. On a computer, use the arrow keys.
+  </div>
+
+  <script>
+  (function () {
+    var game = document.getElementById("game");
+    var star = document.getElementById("star");
+    var basket = document.getElementById("basket");
+    var flash = document.getElementById("flash");
+    var overlay = document.getElementById("overlay");
+    var overTitle = document.getElementById("overTitle");
+    var overText = document.getElementById("overText");
+    var againBtn = document.getElementById("againBtn");
+    var scoreEl = document.getElementById("score");
+    var livesEl = document.getElementById("lives");
+
+    var BASE_SPEED = 170;
+    var SPEED_UP = 40;
+    var gameW = 0, gameH = 0, starW = 0, starH = 0, basketW = 0, basketH = 0;
+    var bx = 0;
+    var sx = 0, sy = 0;
+    var score = 0, lives = 3, level = 0;
+    var running = false, rafId = 0, lastTs = 0;
+
+    function clamp(v, lo, hi) {
+      if (hi < lo) { hi = lo; }
+      return Math.max(lo, Math.min(hi, v));
+    }
+    function measure() {
+      gameW = game.clientWidth;
+      gameH = game.clientHeight;
+      starW = star.offsetWidth;
+      starH = star.offsetHeight;
+      basketW = basket.offsetWidth;
+      basketH = basket.offsetHeight;
+      bx = clamp(bx, basketW / 2, gameW - basketW / 2);
+    }
+    function placeBasket() {
+      basket.style.transform = "translateX(" + Math.round(bx - basketW / 2) + "px)";
+    }
+    function placeStar() {
+      star.style.transform = "translateY(" + sy + "px)";
+    }
+    function setStarX() {
+      star.style.left = Math.round(sx) + "px";
+    }
+    function spawnStar() {
+      sx = Math.random() * (gameW - starW);
+      sy = -starH - 6;
+      setStarX();
+      placeStar();
+    }
+    function speed() {
+      return BASE_SPEED + level * SPEED_UP;
+    }
+    function updateHud() {
+      scoreEl.textContent = "Score: " + score;
+      livesEl.textContent = "Lives: " + lives;
+    }
+    function showFlash(text) {
+      flash.textContent = text;
+      flash.style.opacity = "1";
+      setTimeout(function () { flash.style.opacity = "0"; }, 800);
+    }
+    function startGame() {
+      score = 0; lives = 3; level = 0;
+      updateHud();
+      measure();
+      bx = gameW / 2;
+      placeBasket();
+      spawnStar();
+      overlay.classList.add("hidden");
+      running = true;
+      lastTs = 0;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+    function endGame() {
+      running = false;
+      overTitle.textContent = "Game Over";
+      if (score === 1) { overText.textContent = "You caught 1 star."; }
+      else { overText.textContent = "You caught " + score + " stars."; }
+      againBtn.textContent = "Play again";
+      overlay.classList.remove("hidden");
+    }
+    function loop(ts) {
+      if (!running) { return; }
+      if (!lastTs) { lastTs = ts; }
+      var dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      sy += speed() * dt;
+      placeStar();
+      var starBottom = sy + starH;
+      var basketTop = gameH - basketH - 8;
+      if (starBottom >= basketTop && starBottom <= basketTop + basketH + 6) {
+        var starCx = sx + starW / 2;
+        if (Math.abs(starCx - bx) < basketW / 2 + starW / 2 - 6) {
+          score++;
+          var newLevel = Math.floor(score / 5);
+          if (newLevel > level) { level = newLevel; showFlash("Faster!"); }
+          updateHud();
+          spawnStar();
+          rafId = requestAnimationFrame(loop);
+          return;
+        }
+      }
+      if (sy > gameH) {
+        lives--;
+        updateHud();
+        if (lives <= 0) { endGame(); return; }
+        spawnStar();
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("keydown", function (e) {
+      if (!running) { return; }
+      if (e.key === "ArrowLeft") {
+        bx = clamp(bx - 26, basketW / 2, gameW - basketW / 2);
+        placeBasket();
+        e.preventDefault();
+      }
+      if (e.key === "ArrowRight") {
+        bx = clamp(bx + 26, basketW / 2, gameW - basketW / 2);
+        placeBasket();
+        e.preventDefault();
+      }
+    });
+
+    function moveTo(clientX) {
+      var rect = game.getBoundingClientRect();
+      bx = clamp(clientX - rect.left, basketW / 2, gameW - basketW / 2);
+      placeBasket();
+    }
+    game.addEventListener("pointerdown", function (e) {
+      if (!running) { return; }
+      if (game.setPointerCapture) {
+        try { game.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      moveTo(e.clientX);
+      e.preventDefault();
+    });
+    game.addEventListener("pointermove", function (e) {
+      if (!running) { return; }
+      if (e.buttons === 0 && e.pointerType === "mouse") { return; }
+      moveTo(e.clientX);
+      e.preventDefault();
+    });
+
+    againBtn.addEventListener("click", startGame);
+    window.addEventListener("resize", function () {
+      measure();
+      placeBasket();
+    });
+
+    measure();
+    bx = gameW / 2;
+    placeBasket();
+    sx = (gameW - starW) / 2;
+    sy = -70;
+    setStarX();
+    placeStar();
+    updateHud();
+  })();
+  </script>
+</body>
+</html>

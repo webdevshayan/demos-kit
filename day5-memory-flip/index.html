@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Flip</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(180deg, #312e81, #1e1b4b);
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 14px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 { font-size: 1.7rem; margin-bottom: 10px; text-align: center; }
+  .bar {
+    width: 100%; max-width: 420px;
+    display: flex; justify-content: space-between;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 8px 14px; font-size: 1.05rem; font-weight: 700; margin-bottom: 14px;
+  }
+  #grid {
+    width: 100%; max-width: 420px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .card {
+    background: none; border: none; padding: 0; cursor: pointer;
+    perspective: 600px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .inner {
+    position: relative; width: 100%; height: 118px;
+    transition: transform 0.35s;
+    transform-style: preserve-3d;
+  }
+  .card.flipped .inner, .card.done .inner { transform: rotateY(180deg); }
+  .face, .back {
+    position: absolute; inset: 0; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    font-size: 2.4rem;
+  }
+  .back { background: linear-gradient(145deg, #7c3aed, #4c1d95); border: 2px solid #a78bfa; }
+  .face { background: #f8fafc; border: 2px solid #e0e7ff; transform: rotateY(180deg); }
+  .card.done .face { background: #fef9c3; border-color: #facc15; }
+  .msg {
+    min-height: 1.6em; margin-top: 16px; font-size: 1.15rem; font-weight: 700;
+    text-align: center; color: #c7d2fe; line-height: 1.5;
+  }
+  .msg.win { color: #4ade80; font-size: 1.3rem; }
+  .btn {
+    margin-top: 10px; background: #f59e0b; color: #451a03; border: none;
+    border-radius: 14px; padding: 12px 30px; font-size: 1.15rem; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  @media (max-width: 400px) {
+    h1 { font-size: 1.4rem; }
+    #grid { gap: 9px; }
+    .inner { height: 100px; }
+    .face, .back { font-size: 2rem; border-radius: 12px; }
+    .bar { font-size: 0.95rem; }
+    .msg { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+  <h1>🧠 Memory Flip</h1>
+  <div class="bar"><span id="moves">Moves: 0</span><span id="pairs">Pairs: 0 of 3</span></div>
+  <div id="grid"></div>
+  <p id="msg" class="msg">Tap two cards. Find the same pictures.</p>
+  <button id="restart" class="btn" type="button">Restart</button>
+
+  <script>
+  (function () {
+    var EMOJIS = ["🌟", "🐯", "🍎"];
+    var PAIRS = 3;
+    var grid = document.getElementById("grid");
+    var movesEl = document.getElementById("moves");
+    var pairsEl = document.getElementById("pairs");
+    var msg = document.getElementById("msg");
+    var cards = [];
+    var deck = [];
+    var first = -1, lock = false, moves = 0, found = 0;
+
+    function shuffle(a) {
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function newGame() {
+      deck = shuffle(EMOJIS.slice().concat(EMOJIS.slice()));
+      grid.innerHTML = "";
+      cards = [];
+      for (var i = 0; i < deck.length; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "card";
+        b.innerHTML = '<span class="inner"><span class="back">❓</span><span class="face">' + deck[i] + '</span></span>';
+        grid.appendChild(b);
+        cards.push({ el: b, open: false, done: false });
+        (function (idx) {
+          b.addEventListener("click", function () { flip(idx); });
+        })(i);
+      }
+      first = -1; lock = false; moves = 0; found = 0;
+      movesEl.textContent = "Moves: 0";
+      pairsEl.textContent = "Pairs: 0 of " + PAIRS;
+      msg.textContent = "Tap two cards. Find the same pictures.";
+      msg.className = "msg";
+    }
+
+    function flip(i) {
+      if (lock) { return; }
+      var c = cards[i];
+      if (c.open || c.done) { return; }
+      c.open = true;
+      c.el.classList.add("flipped");
+      if (first === -1) { first = i; return; }
+      var a = first;
+      first = -1;
+      moves++;
+      movesEl.textContent = "Moves: " + moves;
+      if (deck[a] === deck[i]) {
+        cards[a].done = true;
+        cards[i].done = true;
+        cards[a].el.classList.add("done");
+        cards[i].el.classList.add("done");
+        found++;
+        pairsEl.textContent = "Pairs: " + found + " of " + PAIRS;
+        if (found === PAIRS) {
+          msg.textContent = "🎉 You win! You used " + moves + " moves.";
+          msg.className = "msg win";
+        }
+      } else {
+        lock = true;
+        setTimeout(function () {
+          cards[a].open = false;
+          cards[i].open = false;
+          cards[a].el.classList.remove("flipped");
+          cards[i].el.classList.remove("flipped");
+          lock = false;
+        }, 1000);
+      }
+    }
+
+    document.getElementById("restart").addEventListener("click", newGame);
+    newGame();
+  })();
+  </script>
+</body>
+</html>

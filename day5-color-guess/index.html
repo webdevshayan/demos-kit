@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Guess</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: #111827;
+    color: #f9fafb;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 14px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 { font-size: 1.7rem; margin-bottom: 10px; text-align: center; }
+  .bar {
+    width: 100%; max-width: 420px;
+    display: flex; justify-content: space-between;
+    background: #1f2937; border: 1px solid #374151; border-radius: 12px;
+    padding: 8px 14px; font-size: 1.05rem; font-weight: 700; margin-bottom: 14px;
+  }
+  .stage { width: 100%; max-width: 420px; text-align: center; }
+  .ask { color: #9ca3af; font-size: 1rem; line-height: 1.6; margin-bottom: 16px; }
+  #wordBox {
+    background: #f9fafb; border-radius: 18px;
+    padding: 30px 10px; margin-bottom: 18px;
+  }
+  #word { font-size: 3rem; font-weight: 900; letter-spacing: 2px; }
+  #btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cbtn {
+    border: none; border-radius: 16px; padding: 22px 8px;
+    font-size: 1.25rem; font-weight: 900; letter-spacing: 1px;
+    cursor: pointer; font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cbtn:active { transform: scale(0.97); }
+  .cbtn:disabled { opacity: 0.6; }
+  #msg { min-height: 1.6em; margin-top: 14px; font-size: 1.15rem; font-weight: 700; line-height: 1.5; }
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(17, 24, 39, 0.92);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .hidden { display: none; }
+  .panel {
+    background: #1f2937; border: 1px solid #374151; border-radius: 16px;
+    padding: 22px 18px; text-align: center; max-width: 320px; width: 100%;
+  }
+  .panel h2 { font-size: 1.5rem; margin-bottom: 10px; }
+  .panel p { color: #d1d5db; line-height: 1.7; margin-bottom: 16px; }
+  .btn {
+    background: #8b5cf6; color: #ffffff; border: none; border-radius: 14px;
+    padding: 14px 30px; font-size: 1.2rem; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  @media (max-width: 400px) {
+    h1 { font-size: 1.4rem; }
+    #word { font-size: 2.4rem; }
+    .cbtn { padding: 18px 8px; font-size: 1.1rem; }
+    .bar { font-size: 0.95rem; }
+    .ask { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+  <h1>🌈 Color Guess</h1>
+  <div class="bar"><span id="round">Round: 0 of 10</span><span id="score">Score: 0</span></div>
+  <main class="stage">
+    <p class="ask">What color are the letters?<br>Tap that color button.</p>
+    <div id="wordBox"><span id="word">?</span></div>
+    <div id="btns"></div>
+    <p id="msg"></p>
+  </main>
+  <div id="startOverlay" class="overlay">
+    <div class="panel">
+      <h2>Ready?</h2>
+      <p>You will see a word.<br>The letters have a color.<br>Tap the button with that color.<br>Do not read the word!</p>
+      <button id="startBtn" class="btn" type="button">Start game</button>
+    </div>
+  </div>
+  <div id="endOverlay" class="overlay hidden">
+    <div class="panel">
+      <h2>Game over</h2>
+      <p id="endText"></p>
+      <button id="againBtn" class="btn" type="button">Play again</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var COLORS = [
+      { name: "RED", css: "#ef4444", text: "#ffffff" },
+      { name: "BLUE", css: "#3b82f6", text: "#ffffff" },
+      { name: "GREEN", css: "#22c55e", text: "#ffffff" },
+      { name: "YELLOW", css: "#eab308", text: "#1f2937" }
+    ];
+    var TOTAL = 10;
+    var wordEl = document.getElementById("word");
+    var btnsEl = document.getElementById("btns");
+    var roundEl = document.getElementById("round");
+    var scoreEl = document.getElementById("score");
+    var msg = document.getElementById("msg");
+    var startOverlay = document.getElementById("startOverlay");
+    var endOverlay = document.getElementById("endOverlay");
+    var endText = document.getElementById("endText");
+
+    var round = 0, score = 0, ink = null, state = "start";
+
+    COLORS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cbtn";
+      b.textContent = c.name;
+      b.style.background = c.css;
+      b.style.color = c.text;
+      b.addEventListener("click", function () { pick(c); });
+      btnsEl.appendChild(b);
+    });
+
+    function setButtons(on) {
+      var bs = btnsEl.children;
+      for (var i = 0; i < bs.length; i++) { bs[i].disabled = !on; }
+    }
+    function startGame() {
+      round = 0;
+      score = 0;
+      scoreEl.textContent = "Score: 0";
+      msg.textContent = "";
+      startOverlay.classList.add("hidden");
+      endOverlay.classList.add("hidden");
+      state = "play";
+      nextRound();
+    }
+    function nextRound() {
+      round++;
+      roundEl.textContent = "Round: " + round + " of " + TOTAL;
+      var wi = Math.floor(Math.random() * COLORS.length);
+      var others = COLORS.filter(function (c, i) { return i !== wi; });
+      ink = others[Math.floor(Math.random() * others.length)];
+      wordEl.textContent = COLORS[wi].name;
+      wordEl.style.color = ink.css;
+      msg.textContent = "";
+      setButtons(true);
+    }
+    function pick(c) {
+      if (state !== "play") { return; }
+      setButtons(false);
+      if (c.name === ink.name) {
+        score++;
+        scoreEl.textContent = "Score: " + score;
+        msg.textContent = "Correct! 🎉";
+        msg.style.color = "#4ade80";
+      } else {
+        msg.textContent = "Wrong. The letters were " + ink.name + ".";
+        msg.style.color = "#f87171";
+      }
+      if (round >= TOTAL) {
+        state = "end";
+        setTimeout(function () {
+          endText.textContent = "Your score: " + score + " of " + TOTAL + ".";
+          endOverlay.classList.remove("hidden");
+        }, 900);
+      } else {
+        setTimeout(nextRound, 800);
+      }
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("againBtn").addEventListener("click", startGame);
+  })();
+  </script>
+</body>
+</html>

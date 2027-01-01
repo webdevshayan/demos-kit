@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Class Projects — Day 7</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1f2937;
+    line-height: 1.5;
+    padding: 14px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .top {
+    background: linear-gradient(135deg, #0d9488, #2563eb);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .top h1 { font-size: 1.5rem; }
+  .top .big { margin-top: 8px; font-size: 1rem; color: #ccfbf1; }
+  .top .note { margin-top: 8px; font-size: 0.98rem; color: #ffffff; font-weight: bold; }
+  .hint { color: #fde68a; }
+  .day { margin-bottom: 20px; }
+  .day h2 {
+    display: inline-block;
+    background: var(--c);
+    color: #ffffff;
+    font-size: 1.05rem;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .sub { color: #475569; font-size: 0.88rem; margin-bottom: 10px; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 12px;
+    border-top: 5px solid var(--c);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .card h3 { font-size: 0.98rem; margin-bottom: 6px; }
+  .card a {
+    color: var(--c);
+    font-weight: bold;
+    font-size: 0.85rem;
+    text-decoration: none;
+    border-bottom: 2px dotted var(--c);
+  }
+  .d1 { --c: #2563eb; }
+  .d2 { --c: #7c3aed; }
+  .d3 { --c: #dc2626; }
+  .d4 { --c: #0891b2; }
+  .d5 { --c: #16a34a; }
+  .d6 { --c: #d97706; }
+  .d7 { --c: #db2777; }
+  .df { --c: #4f46e5; }
+  footer { text-align: center; color: #64748b; font-size: 0.9rem; margin-top: 8px; }
+  @media (max-width: 400px) {
+    body { padding: 10px; }
+    .top { padding: 14px 10px; }
+    .top h1 { font-size: 1.2rem; }
+    .cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .day h2 { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Our Class Projects — Day 7</h1>
+    <p class="big">You made all of these. Well done, class!</p>
+    <p class="note">Add your link after you deploy. <span class="hint">(Yeh link copy karo)</span></p>
+  </header>
+
+  <main>
+
+    <section class="day d1">
+      <h2>Day 1</h2>
+      <p class="sub">My first pages.</p>
+      <div class="cards">
+        <article class="card"><h3>Bell Schedule</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Homework Reminder</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Reaction Game</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Attendance Checker</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+    <section class="day d2">
+      <h2>Day 2</h2>
+      <p class="sub">More pages and small tools.</p>
+      <div class="cards">
+        <article class="card"><h3>School Info</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>About Me</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Static Quiz</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Timetable Generator</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Countdown</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+    <section class="day d3">
+      <h2>Day 3</h2>
+      <p class="sub">Bug Hunt. We fixed five bugs (small problems).</p>
+      <div class="cards">
+        <article class="card"><h3>Counter</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Quiz</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>To-Do</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Calculator</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Timer</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+    <section class="day d4">
+      <h2>Day 4</h2>
+      <p class="sub">Projects with Turso (a free place to save data on the internet).</p>
+      <div class="cards">
+        <article class="card"><h3>Attendance</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Homework Tracker</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Scoreboard</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Guestbook</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+    <section class="day d5">
+      <h2>Day 5</h2>
+      <p class="sub">Five fun games.</p>
+      <div class="cards">
+        <article class="card"><h3>Reaction Tester</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Catch the Star</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Memory Flip</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Color Guess</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Rock Paper Scissors</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+    <section class="day d6">
+      <h2>Day 6</h2>
+      <p class="sub">Pages that help you work.</p>
+      <div class="cards">
+        <article class="card"><h3>Cheat Sheet</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Troubleshooting Card</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+    <section class="day d7">
+      <h2>Day 7</h2>
+      <p class="sub">Your show and tell day.</p>
+      <div class="cards">
+        <article class="card"><h3>Showcase</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Pitch</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+    <section class="day df">
+      <h2>Final</h2>
+      <p class="sub">Two bonus projects.</p>
+      <div class="cards">
+        <article class="card"><h3>Announcement Board</h3><a href="#">(paste your link here)</a></article>
+        <article class="card"><h3>Onitama Game</h3><a href="#">(paste your link here)</a></article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>Great work, everyone!</footer>
+
+</div>
+</body>
+</html>

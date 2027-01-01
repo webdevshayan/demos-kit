@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roshni Grammar Elementary School</title>
+  <style>
+    :root {
+      --orange: #f97316;
+      --deep-orange: #c2410c;
+      --ink: #263238;
+      --grey: #64748b;
+      --cream: #fff7ed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .hero {
+      background: linear-gradient(135deg, #f97316, #fbbf24);
+      color: #ffffff;
+      text-align: center;
+      padding: 34px 16px 38px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: 0.5px; }
+    .hero p { margin: 0; font-size: 16px; opacity: 0.95; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 8px 16px 24px; }
+    h2 { font-size: 20px; margin: 26px 0 14px; color: var(--deep-orange); }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+      border-top: 5px solid var(--orange);
+    }
+    .card.c2 { border-top-color: #ef4444; }
+    .card.c3 { border-top-color: #3b82f6; }
+    .card.c4 { border-top-color: #22c55e; }
+    .card.c5 { border-top-color: #a855f7; }
+    .big { display: block; font-size: 24px; font-weight: 700; color: var(--deep-orange); }
+    .label { display: block; margin-top: 4px; font-size: 14px; color: var(--grey); }
+    .card.wide { grid-column: 1 / -1; }
+    .card.wide .big { font-size: 20px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+      font-size: 15px;
+    }
+    th {
+      background: var(--orange);
+      color: #ffffff;
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 15px;
+    }
+    td { padding: 11px 10px; border-top: 1px solid #ffedd5; }
+    tbody tr:nth-child(even) td { background: #fff4e6; }
+    .contact {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 8px 18px 14px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+      border-left: 6px solid #16a34a;
+    }
+    .contact p { margin: 12px 0; font-size: 16px; }
+    .contact b { color: #166534; }
+    footer { text-align: center; color: var(--grey); font-size: 13px; padding: 18px 0 26px; }
+    @media (max-width: 400px) {
+      .hero { padding: 26px 12px 30px; }
+      .hero h1 { font-size: 21px; }
+      .wrap { padding: 6px 12px 20px; }
+      h2 { font-size: 18px; }
+      .cards { gap: 10px; }
+      .card { padding: 14px 8px; border-radius: 14px; }
+      .big { font-size: 20px; }
+      .card.wide .big { font-size: 17px; }
+      .label { font-size: 13px; }
+      th, td { padding: 9px 7px; font-size: 13px; }
+      .contact { padding: 4px 12px 10px; }
+      .contact p { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>Roshni Grammar Elementary School</h1>
+    <p>A school in Lahore, Pakistan.</p>
+  </header>
+
+  <main class="wrap">
+    <h2>Our School Facts</h2>
+    <div class="cards">
+      <div class="card">
+        <span class="big">2010</span>
+        <span class="label">Year we started</span>
+      </div>
+      <div class="card c2">
+        <span class="big">12</span>
+        <span class="label">Teachers</span>
+      </div>
+      <div class="card c3">
+        <span class="big">180</span>
+        <span class="label">Students</span>
+      </div>
+      <div class="card c4">
+        <span class="big">6 to 8</span>
+        <span class="label">Classes</span>
+      </div>
+      <div class="card c5 wide">
+        <span class="big">Light for every child</span>
+        <span class="label">Our motto</span>
+      </div>
+    </div>
+
+    <h2>Class Timetable</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Time</th>
+          <th>Subject</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>08:00 - 08:40</td><td>English</td></tr>
+        <tr><td>2</td><td>08:45 - 09:25</td><td>Mathematics</td></tr>
+        <tr><td>3</td><td>09:30 - 10:10</td><td>Science</td></tr>
+        <tr><td>4</td><td>10:15 - 10:55</td><td>Urdu</td></tr>
+        <tr><td>5</td><td>11:00 - 11:40</td><td>Islamiat</td></tr>
+        <tr><td>6</td><td>11:45 - 12:25</td><td>Computer Studies</td></tr>
+        <tr><td>7</td><td>12:30 - 13:10</td><td>Art</td></tr>
+        <tr><td>8</td><td>13:15 - 13:55</td><td>Physical Education</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Contact Us</h2>
+    <div class="contact">
+      <p><b>Phone:</b> 0300-0000000</p>
+      <p><b>Email:</b> info@roshni.school</p>
+      <p><b>Address:</b> 12 Model Town, Lahore</p>
+    </div>
+  </main>
+
+  <footer>Made by students of Class 8B.</footer>
+</body>
+</html>

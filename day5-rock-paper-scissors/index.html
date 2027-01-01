@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Paper Scissors</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(180deg, #134e4a, #0f172a);
+    color: #f0fdfa;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 14px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 { font-size: 1.5rem; text-align: center; margin-bottom: 8px; }
+  .total {
+    width: 100%; max-width: 420px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 8px 14px; font-size: 1rem; text-align: center;
+    margin-bottom: 14px; color: #99f6e4;
+  }
+  .wrap { width: 100%; max-width: 420px; }
+  .bar {
+    display: flex; justify-content: space-between;
+    background: #134e4a; border: 1px solid rgba(45, 212, 191, 0.35);
+    border-radius: 12px;
+    padding: 10px 16px; font-size: 1.1rem; font-weight: 800; margin-bottom: 12px;
+  }
+  #result { min-height: 88px; text-align: center; margin-bottom: 14px; line-height: 1.7; }
+  #picks { font-size: 1.1rem; color: #ccfbf1; line-height: 1.6; }
+  #verdict { font-size: 1.3rem; font-weight: 800; color: #fde047; min-height: 1.5em; margin-top: 6px; }
+  #btns { display: flex; gap: 10px; }
+  .pbtn {
+    flex: 1;
+    background: #115e59; border: 2px solid #2dd4bf; border-radius: 16px;
+    color: #f0fdfa; padding: 14px 4px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pbtn .big { display: block; font-size: 2.2rem; margin-bottom: 4px; }
+  .pbtn:active { transform: scale(0.96); }
+  .hint {
+    margin-top: 12px; color: #7dd3c8; font-size: 0.9rem;
+    text-align: center; line-height: 1.6;
+  }
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(4, 20, 18, 0.92);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .hidden { display: none; }
+  .panel {
+    background: #0f3d3a; border: 1px solid #2dd4bf; border-radius: 16px;
+    padding: 24px 18px; text-align: center; max-width: 320px; width: 100%;
+  }
+  .panel h2 { font-size: 1.6rem; margin-bottom: 10px; }
+  .panel p { color: #ccfbf1; line-height: 1.7; margin-bottom: 16px; }
+  .btn {
+    background: #f59e0b; color: #451a03; border: none; border-radius: 14px;
+    padding: 14px 30px; font-size: 1.2rem; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  @media (max-width: 400px) {
+    h1 { font-size: 1.25rem; }
+    .pbtn { font-size: 0.85rem; padding: 12px 2px; }
+    .pbtn .big { font-size: 1.9rem; }
+    .bar { font-size: 1rem; }
+    .total { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+  <h1>✊ ✋ ✌️ Rock Paper Scissors</h1>
+  <div id="total" class="total">You have won 0 games in total.</div>
+  <main class="wrap">
+    <div class="bar"><span id="youScore">You: 0</span><span id="cpuScore">Computer: 0</span></div>
+    <div id="result">
+      <div id="picks">First to 3 wins the match.</div>
+      <div id="verdict"></div>
+    </div>
+    <div id="btns">
+      <button class="pbtn" type="button" data-move="rock"><span class="big">✊</span>Rock</button>
+      <button class="pbtn" type="button" data-move="paper"><span class="big">✋</span>Paper</button>
+      <button class="pbtn" type="button" data-move="scissors"><span class="big">✌️</span>Scissors</button>
+    </div>
+    <p class="hint">A draw means nobody wins. Keep playing until someone gets 3 wins.</p>
+  </main>
+  <div id="startOverlay" class="overlay">
+    <div class="panel">
+      <h2>Ready?</h2>
+      <p>Rock beats scissors.<br>Scissors beat paper.<br>Paper beats rock.<br>First to 3 wins the match.</p>
+      <button id="startBtn" class="btn" type="button">Start game</button>
+    </div>
+  </div>
+  <div id="endOverlay" class="overlay hidden">
+    <div class="panel">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button id="againBtn" class="btn" type="button">Play again</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var MOVES = ["rock", "paper", "scissors"];
+    var EMOJI = { rock: "✊", paper: "✋", scissors: "✌️" };
+    var LABEL = { rock: "Rock", paper: "Paper", scissors: "Scissors" };
+    var WINS_NEEDED = 3;
+
+    var totalEl = document.getElementById("total");
+    var youEl = document.getElementById("youScore");
+    var cpuEl = document.getElementById("cpuScore");
+    var picksEl = document.getElementById("picks");
+    var verdictEl = document.getElementById("verdict");
+    var startOverlay = document.getElementById("startOverlay");
+    var endOverlay = document.getElementById("endOverlay");
+    var endTitle = document.getElementById("endTitle");
+    var endText = document.getElementById("endText");
+    var btns = document.querySelectorAll(".pbtn");
+
+    var you = 0, cpu = 0, state = "start";
+
+    function loadTotal() {
+      try {
+        var v = Number(localStorage.getItem("rpsTotalWins"));
+        return v > 0 ? v : 0;
+      } catch (e) { return 0; }
+    }
+    function saveTotal(v) {
+      try { localStorage.setItem("rpsTotalWins", String(v)); } catch (e) {}
+    }
+    function showTotal() {
+      totalEl.textContent = "You have won " + loadTotal() + " games in total.";
+    }
+    function resetMatch() {
+      you = 0;
+      cpu = 0;
+      youEl.textContent = "You: 0";
+      cpuEl.textContent = "Computer: 0";
+      picksEl.textContent = "First to 3 wins the match.";
+      verdictEl.textContent = "";
+      state = "play";
+    }
+    function startGame() {
+      startOverlay.classList.add("hidden");
+      endOverlay.classList.add("hidden");
+      resetMatch();
+    }
+    function pick(playerMove) {
+      if (state !== "play") { return; }
+      var cpuMove = MOVES[Math.floor(Math.random() * MOVES.length)];
+      picksEl.textContent = "You picked " + EMOJI[playerMove] + " " + LABEL[playerMove] +
+        ". Computer picked " + EMOJI[cpuMove] + " " + LABEL[cpuMove] + ".";
+      var r;
+      if (playerMove === cpuMove) {
+        r = "draw";
+      } else if (
+        (playerMove === "rock" && cpuMove === "scissors") ||
+        (playerMove === "scissors" && cpuMove === "paper") ||
+        (playerMove === "paper" && cpuMove === "rock")
+      ) {
+        r = "win";
+      } else {
+        r = "lose";
+      }
+      if (r === "win") {
+        you++;
+        youEl.textContent = "You: " + you;
+        verdictEl.textContent = "You win this round! 🎉";
+      } else if (r === "lose") {
+        cpu++;
+        cpuEl.textContent = "Computer: " + cpu;
+        verdictEl.textContent = "The computer wins this round.";
+      } else {
+        verdictEl.textContent = "It is a draw.";
+      }
+      if (you >= WINS_NEEDED || cpu >= WINS_NEEDED) {
+        state = "end";
+        setTimeout(endMatch, 900);
+      }
+    }
+    function endMatch() {
+      var total = loadTotal();
+      if (you > cpu) {
+        total = total + 1;
+        saveTotal(total);
+        endTitle.textContent = "🎉 You win the match!";
+        endText.textContent = "The score was " + you + " to " + cpu + ".";
+      } else {
+        endTitle.textContent = "The computer wins the match.";
+        endText.textContent = "The score was " + cpu + " to " + you + ". Try again!";
+      }
+      showTotal();
+      endOverlay.classList.remove("hidden");
+    }
+
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener("click", function () {
+        pick(b.getAttribute("data-move"));
+      });
+    });
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("againBtn").addEventListener("click", startGame);
+    showTotal();
+  })();
+  </script>
+</body>
+</html>
