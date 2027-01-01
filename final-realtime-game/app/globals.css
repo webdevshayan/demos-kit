@@ -282,6 +282,30 @@ button.big.secondary {
   font-size: 14px;
 }
 
+.code-area {
+  width: 100%;
+  font-size: 11px;
+  font-family: monospace;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fffef9;
+  color: var(--ink);
+  resize: vertical;
+  word-break: break-all;
+  margin-top: 6px;
+}
+
+.join-box {
+  margin-top: 16px;
+}
+
+.error-line {
+  color: var(--red);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
 @media (max-width: 400px) {
   main {
     padding: 10px 6px 30px;

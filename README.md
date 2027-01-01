@@ -20,8 +20,9 @@ Every folder is one demo project. All text is in simple English.
 - Day 3 pages are broken on purpose. Fixing them is the lesson.
 - Day 4 pages need a Turso database (a free place to save data on the internet). The task.md shows the setup steps.
 - final-fullstack has six hidden bugs for students to find and fix.
-- final-realtime-game is a two-player online game. It needs a free Ably key. See its README.md.
+- final-realtime-game is a two-player online game. The two browsers connect directly. No account needed. See its README.md.
 
 ## Offline use
 The Day 1 to 3 and Day 5 to 7 pages work offline. Open index.html with no internet.
-Day 4 pages and the two final projects need the internet.
+Day 4 pages and final-fullstack need the internet.
+The Onitama game needs two devices on the same Wi-Fi (or the internet).

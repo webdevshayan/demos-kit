@@ -3,26 +3,6 @@
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-// Load the Ably browser library from its CDN at runtime.
-// (The npm build breaks some bundlers, and this game needs the internet anyway.)
-declare global {
-  interface Window {
-    Ably?: any;
-  }
-}
-
-function loadAblyLibrary(): Promise<any> {
-  if (typeof window === "undefined") return Promise.reject(new Error("no window"));
-  if (window.Ably) return Promise.resolve(window.Ably);
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.ably.com/lib/ably.min-2.js";
-    script.onload = () => resolve(window.Ably);
-    script.onerror = () => reject(new Error("Could not load the Ably library"));
-    document.head.appendChild(script);
-  });
-}
 import {
   Board,
   Deal,
@@ -38,16 +18,47 @@ import {
   swapCard,
 } from "@/lib/game-rules";
 
-type Seat = "red" | "blue" | "spectator" | null;
+type Role = "host" | "guest" | null;
+
+// A free public STUN helper (a server that helps two phones find each other).
+// It needs no account and no key. On the same Wi-Fi the game also works without it.
+const ICE_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
+
+const encodeCode = (obj: unknown) => btoa(JSON.stringify(obj));
+
+function decodeCode(text: string): any {
+  const clean = text.replace(/\s+/g, "");
+  return JSON.parse(atob(clean));
+}
+
+// Collect network paths (ICE candidates) up front, so the whole handshake
+// fits in one copied code and no server is needed.
+function gatherIce(pc: RTCPeerConnection): Promise<RTCIceCandidateInit[]> {
+  return new Promise((resolve) => {
+    const found: RTCIceCandidateInit[] = [];
+    let finished = false;
+    const done = () => {
+      if (!finished) {
+        finished = true;
+        resolve(found);
+      }
+    };
+    pc.addEventListener("icecandidate", (e) => {
+      if (e.candidate) found.push(e.candidate.toJSON());
+      else done();
+    });
+    setTimeout(done, 3500);
+    if (pc.iceGatheringState === "complete") done();
+  });
+}
 
 export default function GamePage() {
   const params = useParams();
   const roomId = typeof params.roomId === "string" ? params.roomId.toUpperCase() : "";
 
-  const ablyRef = useRef<any>(null);
-  const channelRef = useRef<any>(null);
-  const myIdRef = useRef<string>("");
-  const seatRef = useRef<Seat>(null);
+  const pcRef = useRef<RTCPeerConnection | null>(null);
+  const chRef = useRef<RTCDataChannel | null>(null);
+  const setupDoneRef = useRef(false);
   const stateRef = useRef<{ board: Board; deal: Deal; turn: Player; winner: Player | null }>({
     board: initialBoard(),
     deal: dealCards(roomId || "DEMO"),
@@ -55,15 +66,23 @@ export default function GamePage() {
     winner: null,
   });
 
-  const [seat, setSeat] = useState<Seat>(null);
+  const [role, setRole] = useState<Role>(null);
+  const [connected, setConnected] = useState(false);
+  const [connLost, setConnLost] = useState(false);
+  const [invite, setInvite] = useState("");
+  const [reply, setReply] = useState("");
+  const [pasteReply, setPasteReply] = useState("");
+  const [pasteInvite, setPasteInvite] = useState("");
+  const [copied, setCopied] = useState<"" | "invite" | "reply">("");
   const [board, setBoard] = useState<Board>(initialBoard());
   const [deal, setDeal] = useState<Deal>(() => dealCards(roomId || "DEMO"));
   const [turn, setTurn] = useState<Player>("red");
   const [winner, setWinner] = useState<Player | null>(null);
-  const [otherPresent, setOtherPresent] = useState(false);
   const [selectedCardName, setSelectedCardName] = useState<string | null>(null);
   const [selectedPiece, setSelectedPiece] = useState<[number, number] | null>(null);
-  const [status, setStatus] = useState("Connecting...");
+  const [status, setStatus] = useState("Getting ready...");
+
+  const seat: Player | null = role === "host" ? "red" : role === "guest" ? "blue" : null;
 
   // One shared move handler. Both browsers run the same code, so both stay in sync.
   const handleMove = useCallback((move: Move) => {
@@ -87,128 +106,166 @@ export default function GamePage() {
     setSelectedPiece(null);
   }, []);
 
+  const wireChannel = useCallback(
+    (ch: RTCDataChannel) => {
+      ch.onopen = () => {
+        setConnected(true);
+        setConnLost(false);
+      };
+      ch.onclose = () => {
+        setConnected(false);
+        setConnLost(true);
+      };
+      ch.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data as string);
+          if (msg && msg.type === "move") handleMove(msg as Move);
+        } catch {}
+      };
+    },
+    [handleMove]
+  );
+
+  // Read the role from the page address.
   useEffect(() => {
-    let cleanup = () => {};
-    if (!roomId) return cleanup;
-
-    const setup = async () => {
-    stateRef.current = { board: initialBoard(), deal: dealCards(roomId), turn: "red", winner: null };
-    setBoard(stateRef.current.board);
-    setDeal(stateRef.current.deal);
-
-    let myId = "";
+    const search = new URLSearchParams(window.location.search);
+    const r = search.get("role");
+    setRole(r === "host" ? "host" : r === "guest" ? "guest" : null);
     try {
-      myId = localStorage.getItem("onitama-client-id") || "";
+      const stored = sessionStorage.getItem("onitama-invite");
+      if (stored) setPasteInvite(stored);
     } catch {}
-    if (!myId) {
-      myId = "p_" + Math.random().toString(36).slice(2, 10);
-      try {
-        localStorage.setItem("onitama-client-id", myId);
-      } catch {}
-    }
-    myIdRef.current = myId;
+  }, []);
 
-    let AblyLib: any;
-    try {
-      AblyLib = await loadAblyLibrary();
-    } catch {
-      setStatus("Could not load the game library. Check your internet.");
-      return;
-    }
-    const ably = new AblyLib.Realtime({ authUrl: "/api/token", clientId: myId });
-    ablyRef.current = ably;
-    const channel = ably.channels.get(`game:${roomId}`);
-    channelRef.current = channel;
-
-    const recomputeSeats = async () => {
+  // HOST: build the invite code.
+  useEffect(() => {
+    if (role !== "host" || setupDoneRef.current || !roomId) return;
+    setupDoneRef.current = true;
+    const setup = async () => {
       try {
-        const members = await channel.presence.get();
-        const sorted = members.slice().sort((a, b) => (a.connectionTime || 0) - (b.connectionTime || 0));
-        const ids = sorted.map((m) => m.clientId as string);
-        const idx = ids.indexOf(myId);
-        if (idx === 0) {
-          if (!seatRef.current) seatRef.current = "red";
-        } else if (idx === 1) {
-          if (!seatRef.current) seatRef.current = "blue";
-        } else if (idx > 1) {
-          seatRef.current = "spectator";
-        }
-        setSeat(seatRef.current);
-        setOtherPresent(ids.length >= 2);
+        const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+        pcRef.current = pc;
+        const ch = pc.createDataChannel("game");
+        chRef.current = ch;
+        wireChannel(ch);
+        const icePromise = gatherIce(pc);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        const ice = await icePromise;
+        setInvite(encodeCode({ v: 1, kind: "invite", code: roomId, sdp: offer.sdp, ice }));
+        setStatus("Send the invite code to your friend.");
       } catch {
-        setStatus("Connection problem. Refresh the page.");
+        setStatus("Something went wrong. Please refresh the page.");
       }
     };
-
-    const onPresence = () => {
-      recomputeSeats();
-    };
-
-    const onMoveMsg = (msg: any) => {
-      const d = msg.data as Move;
-      if (!d || typeof d.fromRow !== "number") return;
-      handleMove(d);
-    };
-
-    channel.presence.subscribe(onPresence);
-    channel.presence.enter();
-    channel.subscribe("move", onMoveMsg);
-
-    ably.connection.on("connected", () => {
-      setStatus("Connected.");
-      recomputeSeats();
-    });
-    ably.connection.on("failed", () => {
-      setStatus("Could not connect. Is the ABLY_API_KEY set? Ask your teacher.");
-    });
-
-    cleanup = () => {
-      try {
-        channel.presence.unsubscribe(onPresence);
-        channel.unsubscribe("move", onMoveMsg);
-        channel.presence.leave();
-        ably.close();
-      } catch {}
-    };
-    };
-
     setup();
-    return () => cleanup();
-  }, [roomId, handleMove]);
+  }, [role, roomId, wireChannel]);
+
+  // HOST: accept the friend's reply code.
+  const acceptReply = async () => {
+    const pc = pcRef.current;
+    if (!pc || connected) return;
+    try {
+      const data = decodeCode(pasteReply);
+      await pc.setRemoteDescription({ type: "answer", sdp: data.sdp });
+      for (const c of data.ice || []) {
+        try {
+          await pc.addIceCandidate(c);
+        } catch {}
+      }
+      setStatus("Connecting...");
+    } catch {
+      setStatus("That reply code does not look right. Paste it again.");
+    }
+  };
+
+  // GUEST: open the friend's invite code and build a reply code.
+  const openInvite = async (inviteText: string) => {
+    if (!inviteText.trim()) return;
+    try {
+      const data = decodeCode(inviteText);
+      if (!data.sdp) {
+        setStatus("That invite code does not look right. Paste it again.");
+        return;
+      }
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      pcRef.current = pc;
+      pc.ondatachannel = (e) => {
+        chRef.current = e.channel;
+        wireChannel(e.channel);
+      };
+      const icePromise = gatherIce(pc);
+      await pc.setRemoteDescription({ type: "offer", sdp: data.sdp });
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      const ice = await icePromise;
+      setReply(encodeCode({ v: 1, kind: "reply", sdp: answer.sdp, ice }));
+      setStatus("Send the reply code back to your friend. Then wait.");
+      try {
+        sessionStorage.removeItem("onitama-invite");
+      } catch {}
+    } catch {
+      setStatus("That invite code does not look right. Paste it again.");
+    }
+  };
+
+  // GUEST: run automatically when the invite came from the lobby.
+  useEffect(() => {
+    if (role !== "guest" || setupDoneRef.current || !pasteInvite) return;
+    setupDoneRef.current = true;
+    openInvite(pasteInvite);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role, pasteInvite]);
+
+  const sendMove = (move: Move) => {
+    const ch = chRef.current;
+    if (!ch || ch.readyState !== "open") return;
+    ch.send(JSON.stringify({ type: "move", ...move }));
+    handleMove(move);
+  };
+
+  const copyText = async (text: string, which: "invite" | "reply") => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(which);
+      setTimeout(() => setCopied(""), 2000);
+    } catch {}
+  };
 
   useEffect(() => {
+    if (connLost) {
+      setStatus("The connection ended. Refresh both pages to play again.");
+      return;
+    }
+    if (!connected) return;
     if (winner) {
       setStatus("");
       return;
     }
-    if (seat === "spectator") {
-      setStatus("Room is full. You are watching.");
-    } else if (!otherPresent) {
-      setStatus("Waiting for the other player...");
-    } else if (turn === seat) {
+    if (turn === seat) {
       setStatus("Your turn. Pick a card, then a piece, then a square.");
     } else {
       setStatus("The other player is thinking...");
     }
-  }, [winner, seat, otherPresent, turn]);
+  }, [winner, connected, connLost, turn, seat]);
 
   const myCards = seat === "blue" ? deal.blue : seat === "red" ? deal.red : [];
   const selectedCard = selectedCardName ? cardByName(selectedCardName) : null;
   const targets =
-    selectedCard && selectedPiece && seat && !winner && turn === seat
+    selectedCard && selectedPiece && seat && connected && !winner && turn === seat
       ? legalMoves(board, selectedCard, seat)
           .filter(([fr, fc]) => fr === selectedPiece[0] && fc === selectedPiece[1])
           .map(([fr, fc, tr, tc]) => `${tr}-${tc}`)
       : [];
 
   const pickCard = (name: string) => {
-    if (winner || seat === "spectator" || !seat || turn !== seat) return;
+    if (winner || !connected || !seat || turn !== seat) return;
     setSelectedCardName(name);
     setSelectedPiece(null);
   };
 
   const clickSquare = (r: number, c: number) => {
-    if (winner || seat === "spectator" || !seat || turn !== seat) return;
+    if (winner || !connected || !seat || turn !== seat) return;
     if (!selectedCardName) {
       setStatus("Pick a card first.");
       return;
@@ -235,8 +292,7 @@ export default function GamePage() {
         toRow: r,
         toCol: c,
       };
-      channelRef.current?.publish("move", move);
-      handleMove(move);
+      sendMove(move);
     }
   };
 
@@ -255,7 +311,7 @@ export default function GamePage() {
   };
 
   const seatLabel =
-    seat === "red" ? "Red player" : seat === "blue" ? "Blue player" : seat === "spectator" ? "Watcher" : "...";
+    role === "host" ? "Red player" : role === "guest" ? "Blue player" : "Watcher";
 
   return (
     <main>
@@ -271,68 +327,126 @@ export default function GamePage() {
         </div>
       )}
 
-      <div className="board">
-        {board.map((row, r) =>
-          row.map((cell, c) => {
-            const isTemple =
-              (r === TEMPLE.red[0] && c === TEMPLE.red[1]) ||
-              (r === TEMPLE.blue[0] && c === TEMPLE.blue[1]);
-            const isTarget = targets.includes(`${r}-${c}`);
-            const isSelected =
-              selectedPiece && selectedPiece[0] === r && selectedPiece[1] === c;
-            return (
-              <button
-                key={`${r}-${c}`}
-                className={`square${isTemple ? " temple" : ""}${isTarget ? " target" : ""}${
-                  isSelected ? " selected" : ""
-                }`}
-                onClick={() => clickSquare(r, c)}
-              >
-                {cell && (
-                  <div className={`piece ${cell.player} ${cell.isMaster ? "master" : ""}`}>
-                    {cell.isMaster ? "♛" : "●"}
-                  </div>
-                )}
-                {isTemple && <span className="temple-dot">temple</span>}
-              </button>
-            );
-          })
-        )}
-      </div>
-
-      <div className="card-area">
-        <div className="card-label">Your cards</div>
-        <div className="cards">
-          {myCards.map((card) => (
-            <div
-              key={card.name}
-              className={`mcard${selectedCardName === card.name ? " selected" : ""}`}
-              onClick={() => pickCard(card.name)}
-            >
-              <div className="cname">{card.name}</div>
-              <div className="pat">{miniPattern(card.moves)}</div>
-            </div>
-          ))}
-          {seat === "spectator" && <div className="mcard facedown"><div className="cname">WATCHING</div></div>}
+      {!role && (
+        <div className="rules">
+          <p>Open this game from the lobby page.</p>
+          <p>Create a game there, or join with a code.</p>
         </div>
+      )}
 
-        <div className="card-label">Other player's cards</div>
-        <div className="cards">
-          {(seat === "red" ? deal.blue : deal.red).map((card) => (
-            <div key={card.name} className="mcard facedown">
-              <div className="cname">ONITAMA</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="card-label">Side card</div>
-        <div className="cards">
-          <div className="mcard">
-            <div className="cname">{deal.side.name}</div>
-            <div className="pat">{miniPattern(deal.side.moves)}</div>
+      {!connected && role === "host" && (
+        <div className="rules">
+          <p>Step 1. Send this invite code to your friend.</p>
+          <textarea className="code-area" readOnly rows={5} value={invite} onClick={(e) => (e.target as HTMLTextAreaElement).select()} />
+          <div className="row">
+            <button className="big" onClick={() => copyText(invite, "invite")}>
+              {copied === "invite" ? "Copied!" : "Copy invite code"}
+            </button>
+          </div>
+          <p>Step 2. Your friend sends you a reply code. Paste it here.</p>
+          <textarea className="code-area" rows={5} value={pasteReply} onChange={(e) => setPasteReply(e.target.value)} placeholder="Paste the reply code here" />
+          <div className="row">
+            <button className="big secondary" onClick={acceptReply}>
+              Start game
+            </button>
           </div>
         </div>
-      </div>
+      )}
+
+      {!connected && role === "guest" && !reply && (
+        <div className="rules">
+          {pasteInvite ? null : (
+            <>
+              <p>Step 1. Paste the invite code from your friend.</p>
+              <textarea className="code-area" rows={5} value={pasteInvite} onChange={(e) => setPasteInvite(e.target.value)} placeholder="Paste the invite code here" />
+              <div className="row">
+                <button className="big secondary" onClick={() => openInvite(pasteInvite)}>
+                  Open game
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {!connected && role === "guest" && reply && (
+        <div className="rules">
+          <p>Send this reply code back to your friend.</p>
+          <textarea className="code-area" readOnly rows={5} value={reply} onClick={(e) => (e.target as HTMLTextAreaElement).select()} />
+          <div className="row">
+            <button className="big" onClick={() => copyText(reply, "reply")}>
+              {copied === "reply" ? "Copied!" : "Copy reply code"}
+            </button>
+          </div>
+          <p>Then wait. The game starts when your friend pastes it.</p>
+        </div>
+      )}
+
+      {connected && (
+        <>
+          <div className="board">
+            {board.map((row, r) =>
+              row.map((cell, c) => {
+                const isTemple =
+                  (r === TEMPLE.red[0] && c === TEMPLE.red[1]) ||
+                  (r === TEMPLE.blue[0] && c === TEMPLE.blue[1]);
+                const isTarget = targets.includes(`${r}-${c}`);
+                const isSelected =
+                  selectedPiece && selectedPiece[0] === r && selectedPiece[1] === c;
+                return (
+                  <button
+                    key={`${r}-${c}`}
+                    className={`square${isTemple ? " temple" : ""}${isTarget ? " target" : ""}${
+                      isSelected ? " selected" : ""
+                    }`}
+                    onClick={() => clickSquare(r, c)}
+                  >
+                    {cell && (
+                      <div className={`piece ${cell.player} ${cell.isMaster ? "master" : ""}`}>
+                        {cell.isMaster ? "♛" : "●"}
+                      </div>
+                    )}
+                    {isTemple && <span className="temple-dot">temple</span>}
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          <div className="card-area">
+            <div className="card-label">Your cards</div>
+            <div className="cards">
+              {myCards.map((card) => (
+                <div
+                  key={card.name}
+                  className={`mcard${selectedCardName === card.name ? " selected" : ""}`}
+                  onClick={() => pickCard(card.name)}
+                >
+                  <div className="cname">{card.name}</div>
+                  <div className="pat">{miniPattern(card.moves)}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="card-label">Other player's cards</div>
+            <div className="cards">
+              {(seat === "red" ? deal.blue : seat === "blue" ? deal.red : deal.blue).map((card) => (
+                <div key={card.name} className="mcard facedown">
+                  <div className="cname">ONITAMA</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="card-label">Side card</div>
+            <div className="cards">
+              <div className="mcard">
+                <div className="cname">{deal.side.name}</div>
+                <div className="pat">{miniPattern(deal.side.moves)}</div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       <Link className="back-link" href="/">
         Back to the lobby

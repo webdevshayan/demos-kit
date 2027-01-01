@@ -12,7 +12,7 @@ What must work:
 3. The game says who wins.
 
 ## How this was built
-> Make a two-player online board game called Onitama. Two people in two different browsers play the same game. Each player sees only their own move cards. When one player moves, the move appears on the other screen at once. The game announces the winner. It must work on a phone.
+> Make a two-player online board game called Onitama. Two people in two different browsers play the same game. The two browsers connect directly. It needs no account and no sign up. Each player sees only their own move cards. When one player moves, the move appears on the other screen at once. The game announces the winner. It must work on a phone.
 
 ## EASY
 In this project, add a "Play Again" button after the game ends. It resets the board and the cards. Do not change anything else. Deploy again and give me the new link.
