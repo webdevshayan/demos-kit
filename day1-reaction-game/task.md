@@ -11,3 +11,7 @@ In this project, add a counter that shows the number of tries. Show "Tries: X" o
 
 ## HARD
 In this project, track the best time. Save it in the browser memory so it stays after a refresh. Show "Best time: X ms" on the start screen. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day1-tasks.md. It has your teacher's tasks for today.

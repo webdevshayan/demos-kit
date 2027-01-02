@@ -13,3 +13,7 @@ In this project, bug B1 and bug B2: the dashboard page shows no announcements. O
 
 ## HARD
 In this project, three bugs are still hiding. Bug B4: the database does not connect on Vercel. Check the env var (setting) names in the code, the README, and the Vercel settings. Bug B5: after login, the page goes to a wrong address. Bug B6: new announcements do not save. Find and fix B4, B5, and B6. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day6-tasks.md. It has your teacher's tasks for today.

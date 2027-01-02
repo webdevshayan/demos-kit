@@ -19,3 +19,7 @@ Add a button named "Mark all present". When I press it, mark all 10 students as 
 
 ## HARD
 Make two groups on the page. Group one shows the Present students. Group two shows the Absent students.
+
+---
+
+Also open day4-tasks.md. It has your teacher's tasks for today.

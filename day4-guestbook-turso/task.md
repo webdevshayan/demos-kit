@@ -19,3 +19,7 @@ Show the number of saved messages at the top. For example: "Messages: 12". Updat
 
 ## HARD
 Add a search box at the top. When I type in it, show only the messages with that text.
+
+---
+
+Also open day4-tasks.md. It has your teacher's tasks for today.

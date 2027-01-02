@@ -12,6 +12,15 @@ Days 1 to 3 and Days 5 to 7 are single pages. They work offline.
 Day 4 pages need a Turso database (a place to save data on the internet).
 The two final projects need setup. Read their README.md files.
 
+## Daily Attention Tasks
+- day1-tasks.md — Six checkbox tasks for day 1. Answers come from class.
+- day2-tasks.md — Six checkbox tasks for day 2. Answers come from class.
+- day3-tasks.md — Six checkbox tasks for day 3. Answers come from class.
+- day4-tasks.md — Six checkbox tasks for day 4. Answers come from class.
+- day5-tasks.md — Six checkbox tasks for day 5. Answers come from class.
+- day6-tasks.md — Six checkbox tasks for day 6. Answers come from class.
+- day7-tasks.md — Six checkbox tasks for day 7. Answers come from class.
+
 ## Day 1 — First Steps
 - day1-bell-schedule — Shows school periods and the time until the next bell.
 - day1-homework-reminder — A homework checklist. It remembers your list.

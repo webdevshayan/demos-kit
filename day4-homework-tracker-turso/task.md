@@ -19,3 +19,7 @@ Change the list order. Tasks that are done always move to the bottom.
 
 ## HARD
 Add a second page that shows only the tasks marked done.
+
+---
+
+Also open day4-tasks.md. It has your teacher's tasks for today.

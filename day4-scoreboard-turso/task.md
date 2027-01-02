@@ -19,3 +19,7 @@ After I press Save, show a short message that says "Saved".
 
 ## HARD
 Change the database so every score also saves the date. Show the date under each name in the top 10.
+
+---
+
+Also open day4-tasks.md. It has your teacher's tasks for today.

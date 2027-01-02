@@ -11,3 +11,7 @@ In this project, add a small banner at the top that says "Next bell in X minutes
 
 ## HARD
 In this project, add a dropdown to pick class 6, 7, or 8. Show the right timetable for each class. Keep the current period highlight working. Deploy again and give me the new link.
+
+---
+
+Also open day1-tasks.md. It has your teacher's tasks for today.

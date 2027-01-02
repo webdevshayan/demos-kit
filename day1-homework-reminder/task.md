@@ -11,3 +11,7 @@ In this project, add a green counter at the top that shows "Done: X". It must up
 
 ## HARD
 In this project, add two filter buttons at the top: All and Pending. Show only the items for the button you picked. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day1-tasks.md. It has your teacher's tasks for today.

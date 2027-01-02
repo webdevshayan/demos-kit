@@ -7,3 +7,7 @@ In this project, change ONLY the number of rounds from 10 to 5, in the code and 
 In this project, change ONLY the scoring so a wrong answer removes 1 point. Do not change anything else. Deploy again and give me the new link.
 ## HARD
 In this project, change ONLY the game so it saves the best score in the browser memory and shows "Best: X" on the end screen. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day5-tasks.md. It has your teacher's tasks for today.

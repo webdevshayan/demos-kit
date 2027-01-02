@@ -11,3 +11,7 @@ In this project, add a second counter at the top that shows "Absent: X of 30". K
 
 ## HARD
 In this project, save the attendance in the browser memory. The marks must stay after a refresh. The Reset button must also clear the saved marks. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day1-tasks.md. It has your teacher's tasks for today.

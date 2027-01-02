@@ -11,3 +11,7 @@ In this project, change ONLY the project cards: add a star button to each card t
 
 ## HARD
 In this project, change ONLY the top of the page: add buttons for Day 1 to Day 7 that show only the cards of the day you click. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day7-tasks.md. It has your teacher's tasks for today.

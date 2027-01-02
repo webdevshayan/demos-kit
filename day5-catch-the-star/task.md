@@ -7,3 +7,7 @@ In this project, change ONLY the game background color from dark blue to dark gr
 In this project, change ONLY the falling speed so it increases every 3 catches instead of every 5 catches. Do not change anything else. Deploy again and give me the new link.
 ## HARD
 In this project, change ONLY the game so it saves the best score in the browser memory and shows "Best: X" on the game over screen. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day5-tasks.md. It has your teacher's tasks for today.

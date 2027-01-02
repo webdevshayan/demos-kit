@@ -7,3 +7,7 @@ In this project, change ONLY the green screen text from "TAP NOW!" to "GO!". Do 
 In this project, change ONLY the wait time so the box turns green after a random 2 to 5 seconds instead of 1 to 3 seconds. Do not change anything else. Deploy again and give me the new link.
 ## HARD
 In this project, change ONLY the game so it also saves the last 5 times in the browser memory and shows them in a list under the best time. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day5-tasks.md. It has your teacher's tasks for today.

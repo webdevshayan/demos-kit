@@ -7,3 +7,7 @@ In this project, change ONLY the school motto text from "Light for every child" 
 In this project, change ONLY the timetable table. When you tap one row, that row turns yellow. Tap the same row again and it turns back to normal. Do not change anything else. Deploy again and give me the new link.
 ## HARD
 In this project, change ONLY the top of the page by adding one button named "Night mode". When you press it, the whole page changes to dark colors. Press it again to go back to normal colors. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day2-tasks.md. It has your teacher's tasks for today.

@@ -11,3 +11,7 @@ In this project, change ONLY the four cards: add a small "Copy" button under eac
 
 ## HARD
 In this project, change ONLY the four cards: add a tick box to each card and save the ticks so they stay after the page refreshes. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day6-tasks.md. It has your teacher's tasks for today.

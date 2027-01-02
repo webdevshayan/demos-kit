@@ -11,3 +11,7 @@ In this project, change ONLY the countdown number: make it turn red when 10 seco
 
 ## HARD
 In this project, change ONLY the seven sentence cards: save the typed words so they stay after the page refreshes. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day7-tasks.md. It has your teacher's tasks for today.

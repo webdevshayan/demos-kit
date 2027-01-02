@@ -7,3 +7,7 @@ In this project, change ONLY the three card pictures to 🚗, 🎈, and 🐶. Do
 In this project, change ONLY the game so it counts the seconds and shows "Time: X" at the top while playing. Do not change anything else. Deploy again and give me the new link.
 ## HARD
 In this project, change ONLY the game so it uses 6 pairs, 12 cards, instead of 3 pairs, 6 cards. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day5-tasks.md. It has your teacher's tasks for today.

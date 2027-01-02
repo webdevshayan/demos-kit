@@ -22,3 +22,7 @@ In this project, show whose turn it is at the top of the board. Update it after 
 
 ## HARD
 In this project, add a 60-second timer for each turn. If the time runs out, the turn passes to the other player. Both players must see the same timer. Do not change anything else. Deploy again and give me the new link.
+
+---
+
+Also open day7-tasks.md. It has your teacher's tasks for today.
